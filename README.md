@@ -7,7 +7,7 @@ An unofficial Telegram client for Android.
 Requires Android 10 or later.
 
 - [Telegram Channel](https://t.me/Aoigram)
-- [GitHub Releases](https://github.com/risin42/Aoigram/releases)
+- [GitHub Releases](https://github.com/Aoigram/Aoigram/releases)
 
 ## Compilation Guide
 
@@ -19,7 +19,7 @@ Android Studio (or the Android SDK with licenses accepted). Gradle provisions JD
 
 1. Clone the repository along with its submodules:
    ```bash
-   git clone --recursive --shallow-submodules https://github.com/risin42/Aoigram.git
+   git clone --recursive --shallow-submodules https://github.com/Aoigram/Aoigram.git
    cd Aoigram
    ```
 

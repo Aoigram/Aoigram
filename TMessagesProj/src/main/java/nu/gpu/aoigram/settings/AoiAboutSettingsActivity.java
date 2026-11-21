@@ -34,7 +34,7 @@ public final class AoiAboutSettingsActivity extends BaseAoiSettingsActivity {
     private static final int COMMIT_ROW = 3;
     private static final int CHANNEL_ROW = 4;
     private static final int DISCUSSION_ROW = 5;
-    private static final String REPO_URL = "https://github.com/risin42/Aoigram";
+    private static final String REPO_URL = "https://github.com/Aoigram/Aoigram";
     private static final String CHANNEL_USERNAME = "Aoigram";
     private static final String DISCUSSION_USERNAME = "AoigramChat";
 
@@ -78,7 +78,7 @@ public final class AoiAboutSettingsActivity extends BaseAoiSettingsActivity {
         if (item.id == GITHUB_ROW) {
             Browser.openUrl(getParentActivity(), REPO_URL);
         } else if (item.id == COMMIT_ROW) {
-            Browser.openUrl(getParentActivity(), REPO_URL + "/commit/" + BuildConfig.COMMIT_ID);
+            Browser.openUrl(getParentActivity(), REPO_URL + "/commits/" + BuildConfig.COMMIT_ID);
         } else if (item.id == CHANNEL_ROW) {
             getMessagesController().openByUserName(CHANNEL_USERNAME, this, 1);
         } else if (item.id == DISCUSSION_ROW) {
