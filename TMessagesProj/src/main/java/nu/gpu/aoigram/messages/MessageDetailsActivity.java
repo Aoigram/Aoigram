@@ -79,7 +79,6 @@ import java.util.Objects;
 import nu.gpu.aoigram.config.AoiConfig;
 import nu.gpu.aoigram.profile.PeerIdDc;
 import nu.gpu.aoigram.settings.BaseAoiSettingsActivity;
-import nu.gpu.aoigram.typeface.AppleLogoSpan;
 
 public final class MessageDetailsActivity extends BaseAoiSettingsActivity implements NotificationCenter.NotificationCenterDelegate {
 
@@ -866,6 +865,7 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
         DetailCell(Context context, Theme.ResourcesProvider resourcesProvider) {
             super(context, 21, resourcesProvider, false, true);
             this.resourcesProvider = resourcesProvider;
+            NotificationCenter.listenEmojiLoading(valueTextView);
             arrowView = new ImageView(context);
             arrowView.setImageResource(R.drawable.arrow_more);
             addView(arrowView, LayoutHelper.createFrame(16, 16, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 21, 10));
@@ -946,7 +946,6 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
             ((ViewGroup.MarginLayoutParams) cell.valueTextView.getLayoutParams()).rightMargin = dp(text ? 41 : 21);
             cell.setExpanded(item.checked, false);
             SpannableString value = new SpannableString(item.subtext);
-            AppleLogoSpan.apply(value);
             Paint.FontMetricsInt fontMetrics = cell.valueTextView.getPaint().getFontMetricsInt();
             Emoji.replaceEmoji(value, fontMetrics, false);
             MessageObject.replaceAnimatedEmoji(value, (ArrayList<TLRPC.MessageEntity>) item.object, fontMetrics);
