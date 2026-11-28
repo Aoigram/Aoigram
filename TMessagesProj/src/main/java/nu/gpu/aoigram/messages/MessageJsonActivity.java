@@ -49,7 +49,9 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AlertsCreator;
+import org.telegram.ui.Components.AnimatedFloat;
 import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
@@ -150,8 +152,7 @@ public final class MessageJsonActivity extends BaseAoiSettingsActivity {
                     for (Node node : nodes) {
                         node.expanded = id == 3 || node.depth == 0;
                     }
-                    listView.adapter.update(false);
-                    listView.scrollToPosition(0);
+                    listView.adapter.update(true);
                 }
             }
         });
@@ -329,6 +330,7 @@ public final class MessageJsonActivity extends BaseAoiSettingsActivity {
     private static final class NodeCell extends AppCompatTextView {
         private final Theme.ResourcesProvider resourcesProvider;
         private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final AnimatedFloat expandProgress = new AnimatedFloat(this, 0, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
         private Node node;
 
         NodeCell(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -347,6 +349,9 @@ public final class MessageJsonActivity extends BaseAoiSettingsActivity {
         }
 
         void bind(Node node) {
+            if (this.node != node) {
+                expandProgress.force(node.expanded);
+            }
             this.node = node;
             setPadding(dp(28 + Math.min(node.depth, 8) * 12), dp(6), dp(16), dp(6));
             setMaxLines(node.isString() && !node.expanded ? 4 : Integer.MAX_VALUE);
@@ -401,7 +406,7 @@ public final class MessageJsonActivity extends BaseAoiSettingsActivity {
                 float y = getTotalPaddingTop() + getLayout().getLineBottom(0) / 2f;
                 guidePaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
                 canvas.save();
-                canvas.rotate(node.expanded ? 90 : 0, x, y);
+                canvas.rotate(90 * expandProgress.set(node.expanded), x, y);
                 canvas.drawLine(x - dp(2), y - dp(4), x + dp(2), y, guidePaint);
                 canvas.drawLine(x + dp(2), y, x - dp(2), y + dp(4), guidePaint);
                 canvas.restore();
