@@ -383,6 +383,7 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
     public View createView(Context context) {
         View view = super.createView(context);
         listView.setSectionsDrawingMode(RecyclerListView.SectionsDrawingMode.FULL_BACKGROUND);
+        listView.setItemSelectorColorProvider(position -> listView.layoutManager.findViewByPosition(position) instanceof DetailCell cell && cell.arrowView.getVisibility() == View.VISIBLE ? 0 : null);
         return view;
     }
 
