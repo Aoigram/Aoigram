@@ -108,7 +108,7 @@ public final class AoiLlmSettingsActivity extends BaseAoiSettingsActivity {
                 listView.adapter.update(true);
             }));
         } else if (item.id == 2) editString(getString(R.string.LlmUrl), AoiConfig.llmUrl, "https://…/v1");
-        else if (item.id == 3) new KeysDialog(this, getString(R.string.LlmKey), selected.key(), selected.keyUrl()).show();
+        else if (item.id == 3) new KeysDialog(this, getString(R.string.LlmKey), selected.key(), selected.keyUrl(), () -> listView.adapter.update(true)).show();
         else if (item.id == 4) {
             modelDialog = new ModelDialog(selected);
             modelDialog.show();
@@ -142,7 +142,7 @@ public final class AoiLlmSettingsActivity extends BaseAoiSettingsActivity {
             Context context = getContext();
             candidates.add(preset.defaultModel());
             candidates.remove("");
-            input = input(context, preset.effectiveModel(), getString(R.string.LlmModelHint));
+            input = input(AoiLlmSettingsActivity.this, preset.effectiveModel(), getString(R.string.LlmModelHint));
             status = new TextView(context);
             status.setText(getString(R.string.LlmLoadingModels));
             status.setTextSize(14);

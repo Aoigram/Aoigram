@@ -112,7 +112,8 @@ public final class AoiConfig {
     public static final BoolConfig usePinnedReactionsChannels = register(new BoolConfig("usePinnedReactionsChannels", false));
     public static final BoolConfig hideStarReactionChannels = register(new BoolConfig("hideStarReactionChannels", false));
     public static final StringConfig pinnedReactionsChannels = register(new StringConfig("pinnedReactionsChannels", ""));
-    public static final StringConfig transcriptionProvider = register(new StringConfig("transcriptionProvider", "telegram"));
+    public static final StringConfig transcriptionProvider = register(new StringConfig("transcriptionProvider", ""));
+    public static final BoolConfig transcription = register(new BoolConfig("transcription", !transcriptionProvider.get().isEmpty() && !"telegram".equals(transcriptionProvider.get())));
     public static final BoolConfig transcriptionPremium = register(new BoolConfig("transcriptionPremium", false));
     public static final StringConfig transcriptionCloudflareAccount = register(new StringConfig("transcriptionCloudflareAccount", ""));
     public static final StringConfig transcriptionCloudflareToken = register(new StringConfig("transcriptionCloudflareToken", "", true));

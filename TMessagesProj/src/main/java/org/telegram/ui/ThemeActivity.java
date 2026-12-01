@@ -795,7 +795,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             browserRow = rowCount++;
             liteModeRow = rowCount++;
             stickersRow = rowCount++;
-            if (org.telegram.ui.Dictation.DictationAsr.isSupported()) speechRow = rowCount++; // [DICTATION] only with the server's models
+            speechRow = rowCount++;
             stickersSectionRow = rowCount++;
 
             mediaSoundHeaderRow = rowCount++;

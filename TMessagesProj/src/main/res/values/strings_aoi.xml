@@ -224,9 +224,6 @@
     <string name="PinnedReactionsOff">Off</string>
     <string name="HideStarReaction">Hide Star reaction</string>
     <string name="HideStarReactionInfo">Remove the paid Star reaction from the reaction bar in channels.</string>
-    <string name="SpeechToText">Speech to Text</string>
-    <string name="TranscriptionService">Transcription service</string>
-    <string name="TranscriptionTelegramInfo">Telegram transcribes voice and video messages for Premium users.</string>
     <string name="TranscriptionCloudflareAccount">Account ID</string>
     <string name="TranscriptionCloudflareToken">API token</string>
     <string name="TranscriptionSharedKeyInfo">The API key is shared with the **AI Translator**.</string>

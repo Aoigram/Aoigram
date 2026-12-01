@@ -171,13 +171,14 @@ public abstract class BaseAoiSettingsActivity extends BaseFragment {
         }
     }
 
-    protected EditTextBoldCursor input(Context context, String value, String hint) {
+    static EditTextBoldCursor input(BaseFragment fragment, String value, String hint) {
+        Context context = fragment.getContext();
         EditTextBoldCursor input = new EditTextBoldCursor(context);
         input.setSingleLine(true);
         input.setTextSize(16);
-        input.setTextColor(getThemedColor(Theme.key_dialogTextBlack));
-        input.setHintTextColor(getThemedColor(Theme.key_dialogTextHint));
-        input.setCursorColor(getThemedColor(Theme.key_dialogTextBlack));
+        input.setTextColor(fragment.getThemedColor(Theme.key_dialogTextBlack));
+        input.setHintTextColor(fragment.getThemedColor(Theme.key_dialogTextHint));
+        input.setCursorColor(fragment.getThemedColor(Theme.key_dialogTextBlack));
         input.setBackground(Theme.createEditTextDrawable(context, true));
         input.setText(value);
         input.setHint(hint);
@@ -186,13 +187,17 @@ public abstract class BaseAoiSettingsActivity extends BaseFragment {
     }
 
     protected void editString(CharSequence title, StringConfig config, String hint) {
-        EditTextBoldCursor input = input(getContext(), config.get(), hint);
-        LinearLayout layout = new LinearLayout(getContext());
+        editString(this, title, config, hint, () -> listView.adapter.update(true));
+    }
+
+    static void editString(BaseFragment fragment, CharSequence title, StringConfig config, String hint, Runnable onSave) {
+        EditTextBoldCursor input = input(fragment, config.get(), hint);
+        LinearLayout layout = new LinearLayout(fragment.getContext());
         layout.addView(input, LayoutHelper.createLinear(-1, 48, 24, 0, 24, 0));
-        AlertDialog dialog = new AlertDialog.Builder(getContext(), getResourceProvider()).setTitle(title).setView(layout)
+        AlertDialog dialog = new AlertDialog.Builder(fragment.getContext(), fragment.getResourceProvider()).setTitle(title).setView(layout)
                 .setNegativeButton(getString(R.string.Cancel), null).setPositiveButton(getString(R.string.Save), (d, which) -> {
                     config.set(input.getText().toString().trim());
-                    listView.adapter.update(true);
+                    onSave.run();
                 })
                 .create();
         Runnable showKeyboard = () -> {
@@ -200,7 +205,7 @@ public abstract class BaseAoiSettingsActivity extends BaseFragment {
             AndroidUtilities.showKeyboard(input);
         };
         dialog.setOnShowListener(d -> AndroidUtilities.runOnUIThread(showKeyboard, 200));
-        showDialog(dialog, d -> AndroidUtilities.cancelRunOnUIThread(showKeyboard));
+        fragment.showDialog(dialog, d -> AndroidUtilities.cancelRunOnUIThread(showKeyboard));
     }
 
     protected void onItemClick(UItem item, View view, int position, float x, float y) {

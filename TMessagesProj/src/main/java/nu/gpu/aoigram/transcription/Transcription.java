@@ -50,7 +50,6 @@ public final class Transcription {
         }
     }
 
-    public static final Provider TELEGRAM = new Provider("telegram", "Telegram", null, null, null, null, null);
     public static final Provider CLOUDFLARE = new Provider(
             "cloudflare",
             "Cloudflare Workers AI",
@@ -84,7 +83,7 @@ public final class Transcription {
             LlmSettings.GOOGLE_AI_STUDIO.defaultModel(),
             AoiConfig.transcriptionGoogleAIStudioModel);
     public static final Provider CUSTOM = new Provider("custom", "Custom", null, null, AoiConfig.transcriptionCustomKey, "", AoiConfig.transcriptionCustomModel);
-    public static final List<Provider> PROVIDERS = List.of(CUSTOM, CLOUDFLARE, GOOGLE_AI_STUDIO, GROQ, OPENAI, TELEGRAM);
+    public static final List<Provider> PROVIDERS = List.of(CUSTOM, CLOUDFLARE, GOOGLE_AI_STUDIO, GROQ, OPENAI);
 
     public static final String DEFAULT_PROMPT = """
             Transcribe the speech in this audio verbatim in its original language.
@@ -99,12 +98,12 @@ public final class Transcription {
 
     public static Provider provider() {
         for (Provider provider : PROVIDERS) if (provider.id.equals(AoiConfig.transcriptionProvider.get())) return provider;
-        return TELEGRAM;
+        return GROQ;
     }
 
     public static boolean enabled(int account) {
         boolean preferTelegram = AoiConfig.transcriptionPremium.get() && UserConfig.getActivatedAccountsCount() > 1 && UserConfig.getInstance(account).isPremium();
-        return provider() != TELEGRAM && !preferTelegram;
+        return AoiConfig.transcription.get() && !preferTelegram;
     }
 
     public static boolean canPreferTelegram() {

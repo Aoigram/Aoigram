@@ -17,6 +17,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
@@ -30,8 +31,9 @@ import nu.gpu.aoigram.translate.llm.LlmSettings;
 
 final class KeysDialog {
 
-    private final BaseAoiSettingsActivity fragment;
+    private final BaseFragment fragment;
     private final StringConfig config;
+    private final Runnable onSave;
     private final List<String> saved;
     private ArrayList<String> keys;
     private final EditTextBoldCursor input;
@@ -40,13 +42,14 @@ final class KeysDialog {
     private final AlertDialog dialog;
     private int editing = -1;
 
-    KeysDialog(BaseAoiSettingsActivity fragment, CharSequence title, StringConfig config, String keyUrl) {
+    KeysDialog(BaseFragment fragment, CharSequence title, StringConfig config, String keyUrl, Runnable onSave) {
         this.fragment = fragment;
         this.config = config;
+        this.onSave = onSave;
         Context context = fragment.getContext();
         saved = LlmSettings.parseKeys(config.get());
         keys = new ArrayList<>(saved);
-        input = fragment.input(context, "", title.toString());
+        input = BaseAoiSettingsActivity.input(fragment, "", title.toString());
         input.setPadding(input.getPaddingLeft(), input.getPaddingTop(), dp(40), input.getPaddingBottom());
         input.wrapCanvasToFixClipping = false;
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -105,7 +108,7 @@ final class KeysDialog {
 
     private void save() {
         config.set(String.join(",", pending()));
-        fragment.listView.adapter.update(true);
+        onSave.run();
         dialog.dismiss();
     }
 

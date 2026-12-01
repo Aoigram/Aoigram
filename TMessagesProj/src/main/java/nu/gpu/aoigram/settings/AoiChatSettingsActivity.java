@@ -9,6 +9,7 @@ import org.telegram.messenger.R;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
+import org.telegram.ui.Dictation.SpeechSettingsActivity;
 
 import java.util.ArrayList;
 
@@ -20,7 +21,6 @@ import nu.gpu.aoigram.messages.DoubleTap;
 import nu.gpu.aoigram.messages.DoubleTapPreview;
 import nu.gpu.aoigram.messages.StickerSizePreview;
 import nu.gpu.aoigram.reactions.PinnedReactions;
-import nu.gpu.aoigram.transcription.Transcription;
 
 public final class AoiChatSettingsActivity extends BaseAoiSettingsActivity {
 
@@ -88,7 +88,7 @@ public final class AoiChatSettingsActivity extends BaseAoiSettingsActivity {
         items.add(asConfigCheck(AoiConfig.hideChannelBottomBar, R.string.HideChannelBottomBar));
         items.add(UItem.asShadow(null));
         items.add(UItem.asButton(PINNED_REACTIONS, R.drawable.msg_pin, getString(R.string.PinnedReactions), PinnedReactions.getLabel()));
-        items.add(UItem.asButton(SPEECH_TO_TEXT, R.drawable.menu_feature_voice, getString(R.string.SpeechToText), AoiSpeechToTextActivity.name(Transcription.provider())));
+        items.add(UItem.asButton(SPEECH_TO_TEXT, R.drawable.menu_feature_voice, getString(R.string.SpeechToTextPageTitle), TranscriptionSettings.summary(currentAccount)));
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader(getString(R.string.DoubleTapActions)));
         items.add(asDoubleTapAction(R.string.IncomingMessages, AoiConfig.doubleTapIncomingAction));
@@ -142,7 +142,7 @@ public final class AoiChatSettingsActivity extends BaseAoiSettingsActivity {
         if (item.id == PINNED_REACTIONS) {
             presentFragment(new AoiPinnedReactionsActivity());
         } else if (item.id == SPEECH_TO_TEXT) {
-            presentFragment(new AoiSpeechToTextActivity());
+            presentFragment(new SpeechSettingsActivity());
         } else if (item.object == AoiConfig.videoMessageCamera) {
             String[] labels = new String[VideoMessageCamera.REAR + 1];
             for (int type = VideoMessageCamera.DEFAULT; type <= VideoMessageCamera.REAR; type++) {

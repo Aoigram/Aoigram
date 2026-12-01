@@ -105,8 +105,6 @@ public final class AoiSettingsDeepLink {
             fragment = new AoiChatSettingsActivity();
         } else if (PINNED_REACTIONS_PAGE.equalsIgnoreCase(pageKey)) {
             fragment = new AoiPinnedReactionsActivity();
-        } else if (SPEECH_TO_TEXT_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiSpeechToTextActivity();
         } else if (TRANSCRIPTION_PROMPT_PAGE.equalsIgnoreCase(pageKey)) {
             fragment = AoiPromptActivity.transcriptionPrompt();
         } else if (OTHER_PAGE.equalsIgnoreCase(pageKey)) {

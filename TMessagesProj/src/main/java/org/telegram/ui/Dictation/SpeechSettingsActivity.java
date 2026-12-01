@@ -35,7 +35,17 @@ import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
+import nu.gpu.aoigram.settings.TranscriptionSettings;
+
 public class SpeechSettingsActivity extends UniversalFragment {
+
+    private final TranscriptionSettings transcription = new TranscriptionSettings(this);
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (listView != null) listView.adapter.update(false);
+    }
 
     // [NIGHT-ONE-ACCENT] user 11-25: Night — one accent from the filled buttons for the switch, the Hero demo and the blue
     // section headers on this page (they were three blues: #229AF0 / #61A3D7 / #79C4FC). Day unchanged. Page-scoped trial.
@@ -95,6 +105,7 @@ public class SpeechSettingsActivity extends UniversalFragment {
         fragmentView = super.createView(context);
         listView.setSections();
         listView.setSectionsDrawBackground(true);
+        listView.setSectionsDrawingMode(RecyclerListView.SectionsDrawingMode.FULL_BACKGROUND);
         DictationAsr.addListener(onModelsChanged);
         DictationModels.refresh(); // newer models since the last check
         return fragmentView;
@@ -273,25 +284,16 @@ public class SpeechSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asCustom(ID_COMPACT, getCompactView()));
-        items.add(UItem.asShadow(null));
-        items.add(UItem.asCheck(ID_LIVE_TEXT, LocaleController.getString(R.string.SpeechToTextLiveText)).setChecked(org.telegram.ui.VoiceLive.VoiceLive.isEnabled()));
-        items.add(UItem.asShadow(LocaleController.getString(R.string.SpeechToTextLiveTextInfo)));
-        adapter.whiteSectionStart();
-        items.add(UItem.asHeader(org.telegram.messenger.LocaleController.getString(org.telegram.messenger.R.string.SpeechToTextLanguages)));
-        if (autoRow != null) items.add(UItem.asCustom(ID_AUTO, autoRow));
-        for (int i = 0; i < languageRows.length; i++) {
-            if (languageRows[i] != null) items.add(UItem.asCustom(ID_LANGUAGE + i, languageRows[i]));
+        if (DictationAsr.isSupported()) {
+            items.add(UItem.asCustom(ID_COMPACT, getCompactView()));
+            items.add(UItem.asShadow(null));
         }
-        deleteShown = showDelete();
-        if (languageRows.length > 0 && languageRows[languageRows.length - 1] != null) languageRows[languageRows.length - 1].setDivider(deleteShown);
-        if (deleteShown) items.add(UItem.asButton(ID_DELETE, LocaleController.getString(R.string.SpeechToTextDeleteModels)).red());
-        adapter.whiteSectionEnd();
-        items.add(UItem.asShadow(null));
-        final boolean local = DictationAsr.isLocalTranscription(currentAccount);
+        final boolean available = DictationAsr.isLocalTranscriptionAvailable(currentAccount);
+        final boolean local = available && DictationAsr.isLocalTranscription(currentAccount);
+        final boolean service = TranscriptionSettings.active();
         adapter.whiteSectionStart();
         items.add(UItem.asHeader(LocaleController.getString(R.string.SpeechToTextTranscriptionHeader)));
-        items.add(UItem.asRadio(ID_TRANSCRIBE_DEVICE, LocaleController.getString(R.string.SpeechToTextTranscriptionOnDevice)).setChecked(local));
+        if (available) items.add(UItem.asRadio(ID_TRANSCRIBE_DEVICE, LocaleController.getString(R.string.SpeechToTextTranscriptionOnDevice)).setChecked(local && !service));
         final android.text.SpannableStringBuilder cloud = new android.text.SpannableStringBuilder(LocaleController.getString(R.string.SpeechToTextTranscriptionCloud)).append("  *");
         final android.graphics.drawable.Drawable star = org.telegram.ui.Components.Premium.PremiumGradient.getInstance().premiumStarMenuDrawable;
         if (star != null) {
@@ -299,9 +301,26 @@ public class SpeechSettingsActivity extends UniversalFragment {
             s.setBounds(0, 0, dp(18), dp(18));
             cloud.setSpan(new android.text.style.ImageSpan(s, android.text.style.DynamicDrawableSpan.ALIGN_CENTER), cloud.length() - 1, cloud.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-        items.add(UItem.asRadio(ID_TRANSCRIBE_CLOUD, cloud).setChecked(!local));
+        items.add(UItem.asRadio(ID_TRANSCRIBE_CLOUD, cloud).setChecked(!local && !service));
+        transcription.fillService(items);
         adapter.whiteSectionEnd();
         items.add(UItem.asShadow(LocaleController.getString(R.string.SpeechToTextTranscriptionInfo)));
+        if (service) transcription.fillConfig(items);
+        if (DictationAsr.isSupported()) {
+            items.add(UItem.asCheck(ID_LIVE_TEXT, LocaleController.getString(R.string.SpeechToTextLiveText)).setChecked(org.telegram.ui.VoiceLive.VoiceLive.isEnabled()));
+            items.add(UItem.asShadow(LocaleController.getString(R.string.SpeechToTextLiveTextInfo)));
+            adapter.whiteSectionStart();
+            items.add(UItem.asHeader(org.telegram.messenger.LocaleController.getString(org.telegram.messenger.R.string.SpeechToTextLanguages)));
+            if (autoRow != null) items.add(UItem.asCustom(ID_AUTO, autoRow));
+            for (int i = 0; i < languageRows.length; i++) {
+                if (languageRows[i] != null) items.add(UItem.asCustom(ID_LANGUAGE + i, languageRows[i]));
+            }
+            deleteShown = showDelete();
+            if (languageRows.length > 0 && languageRows[languageRows.length - 1] != null) languageRows[languageRows.length - 1].setDivider(deleteShown);
+            if (deleteShown) items.add(UItem.asButton(ID_DELETE, LocaleController.getString(R.string.SpeechToTextDeleteModels)).red());
+            adapter.whiteSectionEnd();
+            items.add(UItem.asShadow(null));
+        }
         if (BuildVars.DEBUG_VERSION || BuildVars.isBetaApp()) {
             items.add(UItem.asCheck(ID_SHOW_DETECTED, "Show Detected Languages").setChecked(DictationAsr.isShowDetected())); // debugging: not translated
             items.add(UItem.asShadow(null));
@@ -318,6 +337,7 @@ public class SpeechSettingsActivity extends UniversalFragment {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (transcription.onClick(item)) return;
         switch (item.id) {
             case ID_TRANSCRIBE_DEVICE:
             case ID_TRANSCRIBE_CLOUD: {
@@ -334,7 +354,7 @@ public class SpeechSettingsActivity extends UniversalFragment {
                     bulletin.show();
                     return;
                 }
-                if (local == DictationAsr.isLocalTranscription(currentAccount)) return;
+                if (!TranscriptionSettings.deactivate() && local == DictationAsr.isLocalTranscription(currentAccount)) return;
                 DictationAsr.setLocalTranscription(currentAccount, local);
                 // open transcriptions made the other way close; opening one again makes it the new way
                 for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
