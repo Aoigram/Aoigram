@@ -906,7 +906,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     protected BaseFragment createBaseFragmentAt(int position) {
         if (position == POSITION_NEWS_OR_CONTACTS) {
             if (newsTabShown) {
-                return new NewsActivity();
+                NewsActivity newsActivity = new NewsActivity();
+                newsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
+                return newsActivity;
             }
             Bundle args = new Bundle();
             args.putBoolean("needPhonebook", true);
