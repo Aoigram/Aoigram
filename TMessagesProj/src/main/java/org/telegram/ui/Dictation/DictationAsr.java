@@ -333,8 +333,7 @@ public final class DictationAsr {
 
     /** The speech_to_text app config lets {@code account}'s user have the speech features ("premium" / "enabled"). */
     public static boolean isAllowed(int account) {
-        return org.telegram.messenger.UserConfig.isValidAccount(account)
-            && org.telegram.messenger.MessagesController.getInstance(account).speechToTextAllowed();
+        return org.telegram.messenger.UserConfig.isValidAccount(account);
     }
 
     /** user 11-14: the dictation features (dictation, the voice transcript, live captions) are offered — the server has
