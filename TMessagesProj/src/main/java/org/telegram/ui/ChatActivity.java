@@ -29588,7 +29588,7 @@ public class ChatActivity extends BaseFragment implements
                     bottomOverlayChatText.setTextInfo(LocaleController.getString(R.string.ForumReplyToMessagesInTopic));
                     bottomOverlayChatText.setEnabled(false);
                 } else if (!isThreadChat()) {
-                    aoiHideChannelBottomBar = AoiConfig.hideChannelBottomBar.get() && !chatActivityEnterView.isEditingMessage() && ChatObject.isChannelAndNotMegaGroup(currentChat) && !ChatObject.canWriteToChat(currentChat);
+                    aoiHideChannelBottomBar = AoiConfig.hideChannelBottomBar.get() && !chatActivityEnterView.isEditingMessage() && ChatObject.isChannelAndNotMegaGroup(currentChat) && !ChatObject.canWriteToChat(currentChat) && !(isNewsChannel() && currentChat.in_news);
                     if (aoiHideChannelBottomBar) {
                         forceNoBottom = true;
                     } else if (isNewsChannel()) {
