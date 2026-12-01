@@ -409,7 +409,7 @@ public class FiltersListBottomSheet extends BottomSheet implements NotificationC
         public int getItemCount() {
             int count = dialogFilters.size();
             MessagesController controller = fragment.getMessagesController();
-            if (count < (fragment.getUserConfig().isPremium() ? controller.dialogFiltersLimitPremium : controller.dialogFiltersLimitDefault)) {
+            if (count < (fragment.getUserConfig().isPremium() ? controller.config.dialogFiltersLimitPremium.get() : controller.config.dialogFiltersLimitDefault.get())) {
                 count++;
             }
             return count;

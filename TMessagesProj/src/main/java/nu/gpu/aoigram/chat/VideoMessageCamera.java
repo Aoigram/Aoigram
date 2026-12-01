@@ -6,8 +6,6 @@ import org.telegram.messenger.R;
 import org.telegram.utils.recorder.round.RoundVideoSession;
 import org.telegram.utils.settings.SharedSettings;
 
-import nu.gpu.aoigram.config.AoiConfig;
-
 public final class VideoMessageCamera {
 
     public static final int DEFAULT = 0;
@@ -19,10 +17,6 @@ public final class VideoMessageCamera {
         if (type == FRONT || type == REAR) {
             SharedSettings.roundVideoLastCamera.set(type == FRONT ? RoundVideoSession.CameraFacing.FRONT : RoundVideoSession.CameraFacing.BACK);
         }
-    }
-
-    public static boolean isFrontface(boolean frontface) {
-        return AoiConfig.videoMessageCamera.get() == DEFAULT ? frontface : SharedSettings.roundVideoLastCamera.get() == RoundVideoSession.CameraFacing.FRONT;
     }
 
     public static String getLabel(int type) {

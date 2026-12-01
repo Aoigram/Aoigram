@@ -145,7 +145,7 @@ public class FilterTabsView extends FrameLayout {
         }
 
         public int getWidth(boolean store) {
-            int width = titleWidth = (FolderIcons.showTitle() ? (int) Math.ceil(HintView2.measureCorrectly(title, textPaint)) : 0) + FolderIcons.getIconWidth(aoiIcon);
+            int width = titleWidth = (FolderIcons.showTitle(aoiIcon) ? (int) Math.ceil(HintView2.measureCorrectly(title, textPaint)) : 0) + FolderIcons.getIconWidth(aoiIcon);
             int c;
             if (store) {
                 c = delegate.getTabCounter(id);
@@ -459,7 +459,7 @@ public class FilterTabsView extends FrameLayout {
                     textPaint.setAlpha(alpha);
                 }
             } else {
-                if (textLayout != null && FolderIcons.showTitle()) {
+                if (textLayout != null && FolderIcons.showTitle(currentTab.aoiIcon)) {
                     canvas.save();
                     canvas.translate(textX + textOffsetX, (getMeasuredHeight() - textHeight) / 2f + 1);
                     textLayout.draw(canvas);
@@ -692,7 +692,7 @@ public class FilterTabsView extends FrameLayout {
                 changed = true;
             }
 
-            if (FolderIcons.showTitle() && lastTitle != null && !currentTab.title.equals(lastTitle)) {
+            if (FolderIcons.showTitle(currentTab.aoiIcon) && lastTitle != null && !currentTab.title.equals(lastTitle)) {
                 boolean animateOut;
                 CharSequence maxStr;
                 CharSequence substring;
@@ -839,6 +839,15 @@ public class FilterTabsView extends FrameLayout {
     private int allTabsWidth;
 
     private int additionalTabWidth;
+    private int extraTabWidth;
+
+    /** extra width added to every tab (and its selector) when there is no "All Chats" tab to spread them */
+    public void setExtraTabWidth(int width) {
+        if (extraTabWidth != width) {
+            extraTabWidth = width;
+            requestLayout();
+        }
+    }
 
     private boolean animatingIndicator;
     private float animatingIndicatorProgress;

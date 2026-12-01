@@ -28,7 +28,7 @@ public final class AddToFolder {
             } else {
                 MessagesController controller = fragment.getMessagesController();
                 int count = filter.alwaysShow.size() + alwaysShow.size();
-                if (count > controller.dialogFiltersChatsLimitDefault && !fragment.getUserConfig().isPremium() || count > controller.dialogFiltersChatsLimitPremium) {
+                if (count > controller.config.dialogFiltersChatsLimitDefault.get() && !fragment.getUserConfig().isPremium() || count > controller.config.dialogFiltersChatsLimitPremium.get()) {
                     fragment.showDialog(new LimitReachedBottomSheet(fragment, fragment.getContext(), LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, fragment.getCurrentAccount(), null));
                     return;
                 }

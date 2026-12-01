@@ -69,15 +69,15 @@ public final class FolderIcons {
         };
     }
 
-    public static boolean showTitle() {
-        return AoiConfig.folderTabStyle.get() != ICON;
+    public static boolean showTitle(int icon) {
+        return icon == 0 || AoiConfig.folderTabStyle.get() != ICON;
     }
 
     public static int getIconWidth(int icon) {
         if (icon == 0) {
             return 0;
         }
-        return dp(showTitle() ? ICON_SIZE + 6 : ICON_SIZE);
+        return dp(showTitle(icon) ? ICON_SIZE + 6 : ICON_SIZE);
     }
 
     public static Set<String> getEmoticons() {
