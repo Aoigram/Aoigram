@@ -13,8 +13,8 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -69,7 +69,7 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
         setWillNotDraw(false);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         Theme.ResourcesProvider resourcesProvider = fragment.getResourceProvider();
-        int account = fragment.getCurrentAccount();
+        MessagesController controller = fragment.getMessagesController();
 
         listView = new FlickerLoadingView(context, resourcesProvider);
         listView.setViewType(FlickerLoadingView.DIALOG_CELL_TYPE);
@@ -88,11 +88,13 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
         tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
         tabs = new GlassTabView[]{
                 GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats),
-                GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts),
-                UserConfig.getInstance(account).showCallsTab
+                controller.newsFeedAllowed()
+                        ? GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle)
+                        : GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts),
+                controller.callsTabShown()
                         ? GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls)
                         : GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings),
-                GlassTabView.createAvatar(context, resourcesProvider, account, R.string.MainTabsProfile)
+                GlassTabView.createAvatar(context, resourcesProvider, fragment.getCurrentAccount(), R.string.MainTabsProfile)
         };
         for (GlassTabView tab : tabs) {
             tabsView.addView(tab);

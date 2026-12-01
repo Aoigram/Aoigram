@@ -128,6 +128,7 @@
     <string name="MainTabsHideOnScroll">Hide on scroll</string>
     <string name="HideMainTabsTitles">Hide titles</string>
     <string name="HideContactsTab">Hide \"Contacts\" tab</string>
+    <string name="HideNewsTab">Hide \"News\" tab</string>
     <string name="MessageDetails">Details</string>
     <string name="MessageDetailsId">Message ID</string>
     <string name="MessageDetailsChat">Chat</string>
