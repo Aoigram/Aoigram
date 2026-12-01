@@ -713,7 +713,7 @@ public class TranscribeButton {
                         transcribeOperationsByDialogPosition = new HashMap<>();
                     }
                     transcribeOperationsByDialogPosition.put(reqInfoHash(messageObject), messageObject);
-                    Transcription.transcribe(messageObject, text -> {
+                    Transcription.transcribe(messageObject, (text, words) -> {
                         if (text == null) {
                             transcribeOperationsByDialogPosition.remove(reqInfoHash(messageObject));
                             messageObject.messageOwner.voiceTranscriptionFinal = messageObject.messageOwner.voiceTranscription != null;
@@ -726,8 +726,10 @@ public class TranscribeButton {
                         TranscribeButton.openVideoTranscription(messageObject);
                         messageObject.messageOwner.voiceTranscriptionOpen = true;
                         messageObject.messageOwner.translatedVoiceTranscription = null;
-                        MessagesStorage.getInstance(account).updateMessageCustomParams(messageObject.getDialogId(), messageObject.messageOwner);
                         finishTranscription(messageObject, id, text);
+                        messageObject.messageOwner.voiceTranscription = text;
+                        messageObject.messageOwner.voiceTranscriptionWords = words;
+                        MessagesStorage.getInstance(account).updateMessageCustomParams(messageObject.getDialogId(), messageObject.messageOwner);
                     });
                     return;
                 }

@@ -21,10 +21,11 @@ import org.telegram.messenger.Utilities;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Consumer;
 
 import nu.gpu.aoigram.config.AoiConfig;
 import nu.gpu.aoigram.config.StringConfig;
@@ -123,11 +124,11 @@ public final class Transcription {
         return enabled(message.currentAccount) && message.isVoiceTranscriptionOpen() && message.messageOwner.voiceTranscriptionFinal;
     }
 
-    public static void transcribe(MessageObject message, Consumer<String> callback) {
+    public static void transcribe(MessageObject message, Utilities.Callback2<String, int[]> callback) {
         Provider provider = provider();
         List<String> keys = LlmSettings.parseKeys(provider.key().get());
         if (!isConfigured(provider, keys)) {
-            done(callback, null, getString(R.string.TranscriptionNotConfigured));
+            done(callback, null, null, getString(R.string.TranscriptionNotConfigured));
             return;
         }
 
@@ -156,7 +157,7 @@ public final class Transcription {
                     Utilities.globalQueue.postRunnable(() -> send(provider, key, message, loaded, callback));
                 } else {
                     boolean canceled = (Integer) args[1] == 1;
-                    done(callback, null, canceled ? null : getString(R.string.TranscriptionDownloadFailed));
+                    done(callback, null, null, canceled ? null : getString(R.string.TranscriptionDownloadFailed));
                 }
             }
         };
@@ -171,7 +172,7 @@ public final class Transcription {
         return FileLoader.getInstance(message.currentAccount).getPathToMessage(message.messageOwner);
     }
 
-    private static void send(Provider provider, String key, MessageObject message, File file, Consumer<String> callback) {
+    private static void send(Provider provider, String key, MessageObject message, File file, Utilities.Callback2<String, int[]> callback) {
         boolean round = message.isRoundVideo();
         String format = round ? "m4a" : voiceFormat(message.getMimeType());
         Request request;
@@ -180,14 +181,14 @@ public final class Transcription {
             request = createRequest(provider, key, audio, format);
         } catch (Exception exception) {
             FileLog.e(exception);
-            done(callback, null, getString(R.string.ErrorOccurred));
+            done(callback, null, null, getString(R.string.ErrorOccurred));
             return;
         }
 
         HTTP.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException exception) {
-                done(callback, null, getString(R.string.TranscriptionNetworkError));
+                done(callback, null, null, getString(R.string.TranscriptionNetworkError));
             }
 
             @Override
@@ -196,18 +197,20 @@ public final class Transcription {
                 try (response) {
                     body = response.body().string();
                 } catch (IOException exception) {
-                    done(callback, null, getString(R.string.TranscriptionNetworkError));
+                    done(callback, null, null, getString(R.string.TranscriptionNetworkError));
                     return;
                 }
                 if (!response.isSuccessful()) {
                     String status = "HTTP " + response.code();
-                    done(callback, null, body.isBlank() ? status : status + "\n" + TranslationHttp.format(body.trim()));
+                    done(callback, null, null, body.isBlank() ? status : status + "\n" + TranslationHttp.format(body.trim()));
                     return;
                 }
                 try {
-                    done(callback, parse(provider, body), null);
+                    JSONObject json = new JSONObject(body);
+                    String text = parse(provider, json);
+                    done(callback, text, words(provider, json, text), null);
                 } catch (JSONException exception) {
-                    done(callback, null, TranslationHttp.format(body.trim()));
+                    done(callback, null, null, TranslationHttp.format(body.trim()));
                 }
             }
         });
@@ -284,20 +287,22 @@ public final class Transcription {
     }
 
     private static Request whisperRequest(Provider provider, String key, byte[] audio, String format) {
-        RequestBody body = new MultipartBody.Builder()
+        MultipartBody.Builder body = new MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("model", provider.effectiveModel())
-                .addFormDataPart("file", "audio." + format, RequestBody.create(audio, MediaType.get("audio/" + format)))
-                .build();
+                .addFormDataPart("file", "audio." + format, RequestBody.create(audio, MediaType.get("audio/" + format)));
+        if (provider == GROQ) {
+            body.addFormDataPart("response_format", "verbose_json")
+                    .addFormDataPart("timestamp_granularities[]", "word");
+        }
         return new Request.Builder()
                 .url(baseUrl(provider) + "/audio/transcriptions")
                 .header("Authorization", "Bearer " + key)
-                .post(body)
+                .post(body.build())
                 .build();
     }
 
-    private static String parse(Provider provider, String body) throws JSONException {
-        JSONObject json = new JSONObject(body);
+    private static String parse(Provider provider, JSONObject json) throws JSONException {
         if (provider == CLOUDFLARE) {
             return json.getJSONObject("result").getString("text").trim();
         }
@@ -319,12 +324,48 @@ public final class Transcription {
         return text.toString().trim();
     }
 
-    private static void done(Consumer<String> callback, String text, String error) {
+    private static int[] words(Provider provider, JSONObject json, String text) throws JSONException {
+        List<JSONObject> items = new ArrayList<>();
+        if (provider == GROQ) {
+            JSONArray words = json.getJSONArray("words");
+            for (int i = 0; i < words.length(); i++) {
+                items.add(words.getJSONObject(i));
+            }
+        } else if (provider == CLOUDFLARE) {
+            JSONArray segments = json.getJSONObject("result").optJSONArray("segments");
+            for (int i = 0; segments != null && i < segments.length(); i++) {
+                JSONArray words = segments.getJSONObject(i).optJSONArray("words");
+                for (int j = 0; words != null && j < words.length(); j++) {
+                    items.add(words.getJSONObject(j));
+                }
+            }
+        } else {
+            return null;
+        }
+
+        int[] words = new int[items.size() * 4];
+        int count = 0, from = 0;
+        for (JSONObject item : items) {
+            String word = item.getString("word").trim();
+            int start = text.indexOf(word, from);
+            if (start < 0) {
+                continue;
+            }
+            from = start + word.length();
+            words[count++] = start;
+            words[count++] = from;
+            words[count++] = (int) (item.getDouble("start") * 1000);
+            words[count++] = (int) (item.getDouble("end") * 1000);
+        }
+        return count == 0 ? null : Arrays.copyOf(words, count);
+    }
+
+    private static void done(Utilities.Callback2<String, int[]> callback, String text, int[] words, String error) {
         AndroidUtilities.runOnUIThread(() -> {
             if (error != null) {
                 ErrorFeedback.show(error, true);
             }
-            callback.accept(text);
+            callback.run(text, words);
         });
     }
 }
