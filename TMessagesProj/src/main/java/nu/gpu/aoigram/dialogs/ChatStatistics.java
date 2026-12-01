@@ -68,7 +68,7 @@ public final class ChatStatistics {
         ArrayList<TLRPC.Dialog> dialogs = controller.getAllDialogs();
         for (int i = 0, n = dialogs.size(); i < n; i++) {
             TLRPC.Dialog dialog = dialogs.get(i);
-            if (dialog instanceof TLRPC.TL_dialogFolder || dialog instanceof TLRPC.TL_dialogCommunity || controller.isPromoDialog(dialog.id, true)) {
+            if (dialog instanceof TLRPC.TL_dialogFolder || dialog instanceof TLRPC.TL_dialogCommunity || controller.isPromoDialog(dialog.id, true) || controller.isNewsOnlyDialog(dialog.id)) {
                 continue;
             }
             counts[categoryOf(controller, dialog.id)][dialog.folder_id == 1 ? ARCHIVED : UNARCHIVED]++;
