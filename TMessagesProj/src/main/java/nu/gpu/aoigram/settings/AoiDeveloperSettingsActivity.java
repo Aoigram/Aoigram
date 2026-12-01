@@ -5,6 +5,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.view.View;
 
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.Components.UItem;
@@ -38,6 +39,7 @@ public final class AoiDeveloperSettingsActivity extends BaseAoiSettingsActivity 
         items.add(asConfigCheck(AoiConfig.forceCopy, R.string.ForceCopy));
         items.add(asConfigCheck(AoiConfig.allowScreenshots, R.string.AllowScreenshots));
         items.add(asConfigCheck(AoiConfig.messageWidgets, R.string.MessageWidgets));
+        items.add(asConfigCheck(AoiConfig.newsFeed, R.string.NewsFeed));
         items.add(UItem.asShadow(null));
         items.add(UItem.asButton(CRASH_ROW, getString(R.string.TestCrash)).red());
         items.add(UItem.asShadow(null));
@@ -61,6 +63,8 @@ public final class AoiDeveloperSettingsActivity extends BaseAoiSettingsActivity 
             }
         } else if (config == AoiConfig.messageWidgets) {
             WidgetMedia.onKillSwitch();
+        } else if (config == AoiConfig.newsFeed) {
+            NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.callTabsVisibleToggled);
         }
     }
 }
