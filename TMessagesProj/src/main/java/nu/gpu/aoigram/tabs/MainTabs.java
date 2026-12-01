@@ -25,6 +25,10 @@ public final class MainTabs {
         return AoiConfig.mainTabsVisibility.get() == HIDDEN;
     }
 
+    public static boolean isSecondTabHidden() {
+        return isHidden() || AoiConfig.hideContactsTab.get();
+    }
+
     public static boolean isHideOnScroll() {
         return AoiConfig.mainTabsVisibility.get() == HIDE_ON_SCROLL;
     }

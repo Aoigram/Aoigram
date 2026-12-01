@@ -8,8 +8,11 @@ import org.telegram.messenger.browser.Browser;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.ItemOptions;
+import org.telegram.ui.NewsActivity;
 import org.telegram.ui.web.SearchEngine;
 import org.telegram.ui.web.WebBrowserSettings;
+
+import nu.gpu.aoigram.tabs.MainTabs;
 
 public final class DialogsMoreMenu {
 
@@ -30,6 +33,12 @@ public final class DialogsMoreMenu {
             fragment.presentFragment(new WebBrowserSettings(null));
             return true;
         });
+        if (MainTabs.isSecondTabHidden() && fragment.getMessagesController().newsFeedAllowed()) {
+            more.add(R.drawable.outline_news_24, getString(R.string.NewsTitle), Theme.key_actionBarDefaultTitle, () -> {
+                o.dismiss();
+                fragment.presentFragment(new NewsActivity());
+            });
+        }
         more.add(R.drawable.player_new_order, getString(R.string.SortBy), Theme.key_actionBarDefaultTitle, () -> {
             o.dismiss();
             UnreadFirstSort.show(fragment);

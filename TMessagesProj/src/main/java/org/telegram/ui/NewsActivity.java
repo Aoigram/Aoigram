@@ -117,6 +117,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         mainTabsActivityController = controller;
     }
 
+    private int getMainTabsInset() {
+        return mainTabsActivityController != null ? MainTabs.getInset() : 0;
+    }
+
     private GlassSourceColor saveInterestsBlurSource;
 
     @Override
@@ -240,8 +244,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         searching = searchResultsVisible = false;
         searchQuery = "";
         // A glass header as in Settings: the For you / Added switch in the middle, the "…" pill on the right.
+        if (mainTabsActivityController == null) {
+            simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
+        }
         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override public void onItemClick(int id) {
+                if (id == -1) finishFragment();
                 if (id == MODE_TOGGLE) setExpandedMode(!expandedMode);
             }
         });
@@ -396,7 +404,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         loadCategories();
         Bulletin.addDelegate(this, new Bulletin.Delegate() {
             @Override public int getBottomOffset(int tag) {
-                return navigationBarHeight + dp(MainTabs.getInset() + (isInterestsButtonVisible() ? 60 : 0));
+                return navigationBarHeight + dp(getMainTabsInset() + (isInterestsButtonVisible() ? 60 : 0));
             }
         });
         return root;
@@ -1006,7 +1014,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
     }
 
     private int getListBottomPadding(int page) {
-        int padding = navigationBarHeight + dp(MainTabs.getInset() + (isInterestsButtonVisible() ? 60 : 0));
+        int padding = navigationBarHeight + dp(getMainTabsInset() + (isInterestsButtonVisible() ? 60 : 0));
         return page == SEARCH ? Math.max(padding, imeHeight) : padding;
     }
 
@@ -1049,7 +1057,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             saveInterestsButton.setCount(selectedCategories.size(), animated);
             saveInterestsPill.setContentDescription(getString(R.string.NewsSaveInterests) + ", " + selectedCategories.size());
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) saveInterestsPill.getLayoutParams();
-            params.bottomMargin = navigationBarHeight + dp(MainTabs.getInset());
+            params.bottomMargin = navigationBarHeight + dp(getMainTabsInset());
             saveInterestsPill.setLayoutParams(params);
         }
         for (int i = 0; i < feeds.length; i++) {
@@ -1211,7 +1219,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         int[] location = new int[2];
         fragmentView.getLocationInWindow(location);
         int insetTop = location[1] + getHeaderHeight();
-        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(MainTabs.getInset());
+        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(getMainTabsInset());
         int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
         int width = cell.getWidth(), height = cell.getHeight();
         float scale = Math.min((width - dp(32)) / (float) width, (available - menuHeight - dp(32)) / (float) height);
@@ -1954,6 +1962,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             headerMenu.setAlpha(header);
             headerMenu.setVisibility(header > 0 ? View.VISIBLE : View.INVISIBLE);
             simpleActionBar.setMenuPillAlpha(header);
+            simpleActionBar.getBackButton().setAlpha(header);
         }
     }
 
