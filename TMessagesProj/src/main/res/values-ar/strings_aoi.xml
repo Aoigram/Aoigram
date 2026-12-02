@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">إعادة التوجيه غير مسموحة في هذه المحادثة.</string>
     <string name="AllowScreenshots">السماح بلقطات الشاشة</string>
     <string name="MessageWidgets">أدوات الرسائل</string>
+    <string name="NewsFeed">موجز الأخبار</string>
     <string name="ShowFullNumbers">إظهار الأرقام كاملة</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">إظهار الثواني في الوقت</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">إخفاء عند التمرير</string>
     <string name="HideMainTabsTitles">إخفاء العناوين</string>
     <string name="HideContactsTab">إخفاء تبويب «جهات الاتصال»</string>
+    <string name="HideNewsTab">إخفاء تبويب «الأخبار»</string>
     <string name="MessageDetails">التفاصيل</string>
     <string name="MessageDetailsId">معرّف الرسالة</string>
     <string name="MessageDetailsChat">المحادثة</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">معطّل</string>
     <string name="HideStarReaction">إخفاء تفاعل النجوم</string>
     <string name="HideStarReactionInfo">إزالة تفاعل النجوم المدفوع من شريط التفاعلات في القنوات.</string>
-    <string name="SpeechToText">تحويل الكلام إلى نص</string>
-    <string name="TranscriptionService">خدمة التفريغ النصي</string>
-    <string name="TranscriptionTelegramInfo">يفرّغ تيليجرام الرسائل الصوتية ورسائل الفيديو نصيًا للمشتركين في تيليجرام المميز.</string>
     <string name="TranscriptionCloudflareAccount">معرّف الحساب</string>
     <string name="TranscriptionCloudflareToken">رمز API</string>
     <string name="TranscriptionSharedKeyInfo">مفتاح API مشترك مع **مترجم الذكاء الاصطناعي**.</string>

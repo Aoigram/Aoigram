@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">O encaminhamento não é permitido nesta conversa.</string>
     <string name="AllowScreenshots">Permitir capturas de tela</string>
     <string name="MessageWidgets">Widgets de mensagens</string>
+    <string name="NewsFeed">Feed de notícias</string>
     <string name="ShowFullNumbers">Mostrar números completos</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">Formatar horário com segundos</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Ocultar ao rolar</string>
     <string name="HideMainTabsTitles">Ocultar títulos</string>
     <string name="HideContactsTab">Ocultar aba «Contatos»</string>
+    <string name="HideNewsTab">Ocultar aba «Notícias»</string>
     <string name="MessageDetails">Detalhes</string>
     <string name="MessageDetailsId">ID da mensagem</string>
     <string name="MessageDetailsChat">Conversa</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Desativado</string>
     <string name="HideStarReaction">Ocultar reação de Estrela</string>
     <string name="HideStarReactionInfo">Remove a reação paga de Estrela da barra de reações nos canais.</string>
-    <string name="SpeechToText">Voz para texto</string>
-    <string name="TranscriptionService">Serviço de transcrição</string>
-    <string name="TranscriptionTelegramInfo">O Telegram transcreve mensagens de voz e de vídeo para usuários Premium.</string>
     <string name="TranscriptionCloudflareAccount">ID da conta</string>
     <string name="TranscriptionCloudflareToken">Token da API</string>
     <string name="TranscriptionSharedKeyInfo">A chave de API é compartilhada com o **Tradutor com IA**.</string>

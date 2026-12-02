@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">Пересилання в цьому чаті заборонено.</string>
     <string name="AllowScreenshots">Дозволити знімки екрана</string>
     <string name="MessageWidgets">Віджети повідомлень</string>
+    <string name="NewsFeed">Стрічка новин</string>
     <string name="ShowFullNumbers">Показувати точні числа</string>
     <string name="ShowFullNumbersInfo">1.2K → 1 234</string>
     <string name="FormatTimeWithSeconds">Показувати час із секундами</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Ховати під час прокручування</string>
     <string name="HideMainTabsTitles">Приховати підписи</string>
     <string name="HideContactsTab">Приховати вкладку «Контакти»</string>
+    <string name="HideNewsTab">Приховати вкладку «Новини»</string>
     <string name="MessageDetails">Подробиці</string>
     <string name="MessageDetailsId">ID повідомлення</string>
     <string name="MessageDetailsChat">Чат</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Вимк</string>
     <string name="HideStarReaction">Приховати зіркову реакцію</string>
     <string name="HideStarReactionInfo">Прибирає платну реакцію із зіркою з панелі реакцій у каналах.</string>
-    <string name="SpeechToText">Голос у текст</string>
-    <string name="TranscriptionService">Сервіс розшифрування</string>
-    <string name="TranscriptionTelegramInfo">Telegram розшифровує голосові та відеоповідомлення для підписників Premium.</string>
     <string name="TranscriptionCloudflareAccount">ID акаунта</string>
     <string name="TranscriptionCloudflareToken">API-токен</string>
     <string name="TranscriptionSharedKeyInfo">API-ключ використовується спільно з **ШІ-перекладачем**.</string>

@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">Przekazywanie wiadomości na tym czacie jest niedozwolone.</string>
     <string name="AllowScreenshots">Zezwalaj na zrzuty ekranu</string>
     <string name="MessageWidgets">Widżety wiadomości</string>
+    <string name="NewsFeed">Kanał aktualności</string>
     <string name="ShowFullNumbers">Pokazuj pełne liczby</string>
     <string name="ShowFullNumbersInfo">1.2K → 1 234</string>
     <string name="FormatTimeWithSeconds">Formatuj czas z sekundami</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Ukryj podczas przewijania</string>
     <string name="HideMainTabsTitles">Ukryj podpisy</string>
     <string name="HideContactsTab">Ukryj kartę „Kontakty”</string>
+    <string name="HideNewsTab">Ukryj kartę „Aktualności”</string>
     <string name="MessageDetails">Szczegóły</string>
     <string name="MessageDetailsId">ID wiadomości</string>
     <string name="MessageDetailsChat">Czat</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Wył.</string>
     <string name="HideStarReaction">Ukryj reakcję Gwiazdką</string>
     <string name="HideStarReactionInfo">Usuwa płatną reakcję Gwiazdką z paska reakcji w kanałach.</string>
-    <string name="SpeechToText">Mowa na tekst</string>
-    <string name="TranscriptionService">Usługa transkrypcji</string>
-    <string name="TranscriptionTelegramInfo">Telegram transkrybuje wiadomości głosowe i wideo dla użytkowników Premium.</string>
     <string name="TranscriptionCloudflareAccount">ID konta</string>
     <string name="TranscriptionCloudflareToken">Token API</string>
     <string name="TranscriptionSharedKeyInfo">Klucz API jest współdzielony z **Tłumaczem AI**.</string>

@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">此聊天不允许转发。</string>
     <string name="AllowScreenshots">允许截屏</string>
     <string name="MessageWidgets">消息小组件</string>
+    <string name="NewsFeed">新闻信息流</string>
     <string name="ShowFullNumbers">显示完整数字</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">时间精确到秒</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">滚动时隐藏</string>
     <string name="HideMainTabsTitles">隐藏标题</string>
     <string name="HideContactsTab">隐藏“联系人”标签</string>
+    <string name="HideNewsTab">隐藏“新闻”标签</string>
     <string name="MessageDetails">详情</string>
     <string name="MessageDetailsId">消息 ID</string>
     <string name="MessageDetailsChat">聊天</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">关闭</string>
     <string name="HideStarReaction">隐藏星币回应</string>
     <string name="HideStarReactionInfo">从频道的回应栏中移除付费星币回应。</string>
-    <string name="SpeechToText">语音转文字</string>
-    <string name="TranscriptionService">转写服务</string>
-    <string name="TranscriptionTelegramInfo">Telegram 为 Premium 用户提供语音和视频消息转写。</string>
     <string name="TranscriptionCloudflareAccount">账户 ID</string>
     <string name="TranscriptionCloudflareToken">API 令牌</string>
     <string name="TranscriptionSharedKeyInfo">API 密钥与 **AI 翻译**共享。</string>

@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">Meneruskan pesan tidak diizinkan di obrolan ini.</string>
     <string name="AllowScreenshots">Izinkan tangkapan layar</string>
     <string name="MessageWidgets">Widget pesan</string>
+    <string name="NewsFeed">Umpan berita</string>
     <string name="ShowFullNumbers">Tampilkan angka lengkap</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">Format waktu dengan detik</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Sembunyikan saat menggulir</string>
     <string name="HideMainTabsTitles">Sembunyikan judul</string>
     <string name="HideContactsTab">Sembunyikan tab \"Kontak\"</string>
+    <string name="HideNewsTab">Sembunyikan tab \"Berita\"</string>
     <string name="MessageDetails">Detail</string>
     <string name="MessageDetailsId">ID pesan</string>
     <string name="MessageDetailsChat">Obrolan</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Mati</string>
     <string name="HideStarReaction">Sembunyikan reaksi Bintang</string>
     <string name="HideStarReactionInfo">Menghapus reaksi Bintang berbayar dari bilah reaksi di channel.</string>
-    <string name="SpeechToText">Suara ke Teks</string>
-    <string name="TranscriptionService">Layanan transkripsi</string>
-    <string name="TranscriptionTelegramInfo">Telegram mentranskripsikan pesan suara dan video untuk pengguna Premium.</string>
     <string name="TranscriptionCloudflareAccount">ID Akun</string>
     <string name="TranscriptionCloudflareToken">Token API</string>
     <string name="TranscriptionSharedKeyInfo">Kunci API dibagikan dengan **Penerjemah AI**.</string>

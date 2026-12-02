@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">此聊天室不允許轉傳。</string>
     <string name="AllowScreenshots">允許螢幕截圖</string>
     <string name="MessageWidgets">訊息小工具</string>
+    <string name="NewsFeed">新聞資訊流</string>
     <string name="ShowFullNumbers">顯示完整數字</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">時間精確到秒</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">捲動時隱藏</string>
     <string name="HideMainTabsTitles">隱藏標題</string>
     <string name="HideContactsTab">隱藏「聯絡人」分頁</string>
+    <string name="HideNewsTab">隱藏「新聞」分頁</string>
     <string name="MessageDetails">詳情</string>
     <string name="MessageDetailsId">訊息 ID</string>
     <string name="MessageDetailsChat">聊天室</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">關閉</string>
     <string name="HideStarReaction">隱藏星星回應</string>
     <string name="HideStarReactionInfo">從頻道的回應列中移除付費星星回應。</string>
-    <string name="SpeechToText">語音轉文字</string>
-    <string name="TranscriptionService">轉錄服務</string>
-    <string name="TranscriptionTelegramInfo">Telegram 為 Premium 使用者提供語音和視訊訊息轉錄。</string>
     <string name="TranscriptionCloudflareAccount">帳戶 ID</string>
     <string name="TranscriptionCloudflareToken">API 權杖</string>
     <string name="TranscriptionSharedKeyInfo">API 金鑰與 **AI 翻譯**共用。</string>

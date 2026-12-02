@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">هدایت پیام در این چت مجاز نیست.</string>
     <string name="AllowScreenshots">اجازه ثبت اسکرین‌شات</string>
     <string name="MessageWidgets">ابزارک‌های پیام</string>
+    <string name="NewsFeed">فید اخبار</string>
     <string name="ShowFullNumbers">نمایش کامل اعداد</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">نمایش زمان به همراه ثانیه</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">پنهان کردن هنگام اسکرول</string>
     <string name="HideMainTabsTitles">پنهان کردن عنوان‌ها</string>
     <string name="HideContactsTab">پنهان کردن تب «مخاطبین»</string>
+    <string name="HideNewsTab">پنهان کردن تب «اخبار»</string>
     <string name="MessageDetails">جزئیات</string>
     <string name="MessageDetailsId">شناسه پیام</string>
     <string name="MessageDetailsChat">چت</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">خاموش</string>
     <string name="HideStarReaction">پنهان کردن واکنش ستاره</string>
     <string name="HideStarReactionInfo">واکنش پولی ستاره را از نوار واکنش‌ها در کانال‌ها حذف می‌کند.</string>
-    <string name="SpeechToText">تبدیل گفتار به متن</string>
-    <string name="TranscriptionService">سرویس رونویسی</string>
-    <string name="TranscriptionTelegramInfo">تلگرام پیام‌های صوتی و ویدیویی را برای کاربران پرمیوم به متن تبدیل می‌کند.</string>
     <string name="TranscriptionCloudflareAccount">شناسه حساب</string>
     <string name="TranscriptionCloudflareToken">توکن API</string>
     <string name="TranscriptionSharedKeyInfo">کلید API با **مترجم هوش مصنوعی** مشترک است.</string>

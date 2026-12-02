@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">이 채팅방에서는 전달이 허용되지 않습니다.</string>
     <string name="AllowScreenshots">스크린샷 허용</string>
     <string name="MessageWidgets">메시지 위젯</string>
+    <string name="NewsFeed">뉴스 피드</string>
     <string name="ShowFullNumbers">숫자 전체 표시</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">시간에 초 단위 표시</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">스크롤 시 숨기기</string>
     <string name="HideMainTabsTitles">제목 숨기기</string>
     <string name="HideContactsTab">\"연락처\" 탭 숨기기</string>
+    <string name="HideNewsTab">\"뉴스\" 탭 숨기기</string>
     <string name="MessageDetails">상세 정보</string>
     <string name="MessageDetailsId">메시지 ID</string>
     <string name="MessageDetailsChat">채팅</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">끔</string>
     <string name="HideStarReaction">스타 반응 숨기기</string>
     <string name="HideStarReactionInfo">채널의 반응 바에서 유료 스타 반응을 제거합니다.</string>
-    <string name="SpeechToText">음성 텍스트 변환</string>
-    <string name="TranscriptionService">변환 서비스</string>
-    <string name="TranscriptionTelegramInfo">Telegram은 Premium 사용자에게 음성 및 영상 메시지 텍스트 변환을 제공합니다.</string>
     <string name="TranscriptionCloudflareAccount">계정 ID</string>
     <string name="TranscriptionCloudflareToken">API 토큰</string>
     <string name="TranscriptionSharedKeyInfo">API 키는 **AI 번역**과 공유됩니다.</string>

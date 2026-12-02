@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">El reenvío no está permitido en este chat.</string>
     <string name="AllowScreenshots">Permitir capturas de pantalla</string>
     <string name="MessageWidgets">Widgets de mensajes</string>
+    <string name="NewsFeed">Feed de noticias</string>
     <string name="ShowFullNumbers">Mostrar números completos</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">Mostrar hora con segundos</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Ocultar al desplazar</string>
     <string name="HideMainTabsTitles">Ocultar títulos</string>
     <string name="HideContactsTab">Ocultar pestaña «Contactos»</string>
+    <string name="HideNewsTab">Ocultar pestaña «Noticias»</string>
     <string name="MessageDetails">Detalles</string>
     <string name="MessageDetailsId">ID del mensaje</string>
     <string name="MessageDetailsChat">Chat</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Desactivado</string>
     <string name="HideStarReaction">Ocultar reacción de Estrella</string>
     <string name="HideStarReactionInfo">Elimina la reacción de Estrella de pago de la barra de reacciones en los canales.</string>
-    <string name="SpeechToText">Voz a texto</string>
-    <string name="TranscriptionService">Servicio de transcripción</string>
-    <string name="TranscriptionTelegramInfo">Telegram transcribe mensajes de voz y de video para usuarios Premium.</string>
     <string name="TranscriptionCloudflareAccount">ID de cuenta</string>
     <string name="TranscriptionCloudflareToken">Token de API</string>
     <string name="TranscriptionSharedKeyInfo">La clave de API se comparte con el **Traductor con IA**.</string>

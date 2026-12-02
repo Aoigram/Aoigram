@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">このチャットでは転送が許可されていません。</string>
     <string name="AllowScreenshots">スクリーンショットを許可</string>
     <string name="MessageWidgets">メッセージウィジェット</string>
+    <string name="NewsFeed">ニュースフィード</string>
     <string name="ShowFullNumbers">数値を省略せず表示</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">時刻に秒を表示</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">スクロール時に隠す</string>
     <string name="HideMainTabsTitles">タイトルを非表示</string>
     <string name="HideContactsTab">「連絡先」タブを非表示</string>
+    <string name="HideNewsTab">「ニュース」タブを非表示</string>
     <string name="MessageDetails">詳細</string>
     <string name="MessageDetailsId">メッセージ ID</string>
     <string name="MessageDetailsChat">チャット</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">オフ</string>
     <string name="HideStarReaction">スターリアクションを非表示</string>
     <string name="HideStarReactionInfo">チャンネルのリアクションバーから有料のスターリアクションを非表示にします。</string>
-    <string name="SpeechToText">音声文字起こし</string>
-    <string name="TranscriptionService">文字起こしサービス</string>
-    <string name="TranscriptionTelegramInfo">Telegram は Premium ユーザー向けに音声・ビデオメッセージの文字起こしを提供しています。</string>
     <string name="TranscriptionCloudflareAccount">アカウント ID</string>
     <string name="TranscriptionCloudflareToken">API トークン</string>
     <string name="TranscriptionSharedKeyInfo">API キーは **AI 翻訳**と共有されます。</string>

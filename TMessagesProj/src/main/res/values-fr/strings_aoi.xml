@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">Le transfert n’est pas autorisé dans cette discussion.</string>
     <string name="AllowScreenshots">Autoriser les captures d’écran</string>
     <string name="MessageWidgets">Widgets de message</string>
+    <string name="NewsFeed">Fil d’actualités</string>
     <string name="ShowFullNumbers">Afficher les nombres complets</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">Afficher l’heure avec les secondes</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Masquer au défilement</string>
     <string name="HideMainTabsTitles">Masquer les titres</string>
     <string name="HideContactsTab">Masquer l’onglet « Contacts »</string>
+    <string name="HideNewsTab">Masquer l’onglet « Actualités »</string>
     <string name="MessageDetails">Détails</string>
     <string name="MessageDetailsId">ID du message</string>
     <string name="MessageDetailsChat">Discussion</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Désactivées</string>
     <string name="HideStarReaction">Masquer la réaction Étoile</string>
     <string name="HideStarReactionInfo">Retire la réaction payante en Étoiles de la barre de réactions dans les canaux.</string>
-    <string name="SpeechToText">Transcription vocale</string>
-    <string name="TranscriptionService">Service de transcription</string>
-    <string name="TranscriptionTelegramInfo">Telegram transcrit les messages vocaux et vidéo pour les utilisateurs Premium.</string>
     <string name="TranscriptionCloudflareAccount">ID du compte</string>
     <string name="TranscriptionCloudflareToken">Jeton d’API</string>
     <string name="TranscriptionSharedKeyInfo">La clé d’API est partagée avec le **Traducteur IA**.</string>

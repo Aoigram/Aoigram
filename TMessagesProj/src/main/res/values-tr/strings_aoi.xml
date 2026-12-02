@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">Bu sohbette mesaj iletmeye izin verilmiyor.</string>
     <string name="AllowScreenshots">Ekran görüntülerine izin ver</string>
     <string name="MessageWidgets">Mesaj widget’ları</string>
+    <string name="NewsFeed">Haber akışı</string>
     <string name="ShowFullNumbers">Tam sayıları göster</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">Saati saniyeyle göster</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Kaydırırken gizle</string>
     <string name="HideMainTabsTitles">Başlıkları gizle</string>
     <string name="HideContactsTab">«Kişiler» sekmesini gizle</string>
+    <string name="HideNewsTab">«Haberler» sekmesini gizle</string>
     <string name="MessageDetails">Ayrıntılar</string>
     <string name="MessageDetailsId">Mesaj ID</string>
     <string name="MessageDetailsChat">Sohbet</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Kapalı</string>
     <string name="HideStarReaction">Yıldız ifadesini gizle</string>
     <string name="HideStarReactionInfo">Kanallardaki ifade çubuğundan ücretli Yıldız ifadesini kaldırır.</string>
-    <string name="SpeechToText">Sesten Metne</string>
-    <string name="TranscriptionService">Deşifre servisi</string>
-    <string name="TranscriptionTelegramInfo">Telegram, Premium kullanıcılar için sesli ve görüntülü mesajları metne dönüştürür.</string>
     <string name="TranscriptionCloudflareAccount">Hesap ID</string>
     <string name="TranscriptionCloudflareToken">API belirteci</string>
     <string name="TranscriptionSharedKeyInfo">API anahtarı **Yapay Zeka Çevirmeni** ile paylaşılır.</string>

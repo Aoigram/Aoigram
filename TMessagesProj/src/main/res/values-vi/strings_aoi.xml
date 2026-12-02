@@ -21,6 +21,7 @@
     <string name="ForwardsRestricted">Không được phép chuyển tiếp trong cuộc trò chuyện này.</string>
     <string name="AllowScreenshots">Cho phép chụp màn hình</string>
     <string name="MessageWidgets">Tiện ích tin nhắn</string>
+    <string name="NewsFeed">Bảng tin</string>
     <string name="ShowFullNumbers">Hiển thị số đầy đủ</string>
     <string name="ShowFullNumbersInfo">1.2K → 1,234</string>
     <string name="FormatTimeWithSeconds">Hiển thị thời gian có giây</string>
@@ -125,6 +126,7 @@
     <string name="MainTabsHideOnScroll">Ẩn khi cuộn</string>
     <string name="HideMainTabsTitles">Ẩn tiêu đề</string>
     <string name="HideContactsTab">Ẩn tab \"Danh bạ\"</string>
+    <string name="HideNewsTab">Ẩn tab \"Tin tức\"</string>
     <string name="MessageDetails">Chi tiết</string>
     <string name="MessageDetailsId">ID tin nhắn</string>
     <string name="MessageDetailsChat">Trò chuyện</string>
@@ -222,9 +224,6 @@
     <string name="PinnedReactionsOff">Tắt</string>
     <string name="HideStarReaction">Ẩn biểu cảm Sao</string>
     <string name="HideStarReactionInfo">Loại bỏ biểu cảm Sao trả phí khỏi thanh biểu cảm trong kênh.</string>
-    <string name="SpeechToText">Giọng nói thành văn bản</string>
-    <string name="TranscriptionService">Dịch vụ chuyển giọng nói</string>
-    <string name="TranscriptionTelegramInfo">Telegram chuyển tin nhắn thoại và video thành văn bản cho người dùng Premium.</string>
     <string name="TranscriptionCloudflareAccount">ID tài khoản</string>
     <string name="TranscriptionCloudflareToken">API token</string>
     <string name="TranscriptionSharedKeyInfo">Khóa API được dùng chung với **Dịch bằng AI**.</string>
