@@ -16,6 +16,7 @@ import android.text.TextPaint;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
@@ -40,6 +41,7 @@ import nu.gpu.aoigram.settings.TranscriptionSettings;
 public class SpeechSettingsActivity extends UniversalFragment {
 
     private final TranscriptionSettings transcription = new TranscriptionSettings(this);
+    private TextView privateTitle;
 
     @Override
     public void onResume() {
@@ -270,6 +272,7 @@ public class SpeechSettingsActivity extends UniversalFragment {
             // user 11-27: Learn More as its own view under the text — the link span's press box was cut square at the line
             final View priv = compactRow(R.drawable.speech_row_lock, LocaleController.getString(R.string.SpeechToTextInformerPrivateTitle), LocaleController.getString(R.string.SpeechToTextInformerPrivateText));
             final android.widget.LinearLayout privTexts = (android.widget.LinearLayout) ((FrameLayout) priv).getChildAt(1);
+            privateTitle = (TextView) privTexts.getChildAt(0);
             privTexts.addView(createLearnMore(), org.telegram.ui.Components.LayoutHelper.createLinear(org.telegram.ui.Components.LayoutHelper.WRAP_CONTENT, org.telegram.ui.Components.LayoutHelper.WRAP_CONTENT, android.view.Gravity.LEFT, -6.75f, -1, 0, 0)); // the plate's bottom padding takes the 3 dp back (a negative margin cut the ripple)
             col.addView(compactRow(R.drawable.speech_row_mic, LocaleController.getString(R.string.SpeechToTextPlateTitle), LocaleController.getString(R.string.SpeechToTextInformerDictationText)));
             col.addView(compactRow(R.drawable.speech_row_captions, LocaleController.getString(R.string.SpeechToTextCaptionsPlateTitle), LocaleController.getString(R.string.SpeechToTextInformerCaptionsText)),
@@ -284,13 +287,15 @@ public class SpeechSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        if (DictationAsr.isSupported()) {
-            items.add(UItem.asCustom(ID_COMPACT, getCompactView()));
-            items.add(UItem.asShadow(null));
-        }
         final boolean available = DictationAsr.isLocalTranscriptionAvailable(currentAccount);
         final boolean local = available && DictationAsr.isLocalTranscription(currentAccount);
         final boolean service = TranscriptionSettings.active();
+        if (DictationAsr.isSupported()) {
+            items.add(UItem.asCustom(ID_COMPACT, getCompactView()));
+            items.add(UItem.asShadow(null));
+            int flags = privateTitle.getPaintFlags();
+            privateTitle.setPaintFlags(local && !service ? flags & ~Paint.STRIKE_THRU_TEXT_FLAG : flags | Paint.STRIKE_THRU_TEXT_FLAG);
+        }
         adapter.whiteSectionStart();
         items.add(UItem.asHeader(LocaleController.getString(R.string.SpeechToTextTranscriptionHeader)));
         if (available) items.add(UItem.asRadio(ID_TRANSCRIBE_DEVICE, LocaleController.getString(R.string.SpeechToTextTranscriptionOnDevice)).setChecked(local && !service));
