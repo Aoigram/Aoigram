@@ -58,6 +58,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.EdgeToEdgeSupportMode;
+import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
@@ -87,6 +88,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
 import org.telegram.ui.Wallet.WalletActivity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Collections;
 
@@ -112,25 +114,49 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         animatorTabsHiddenByScroll.setValue(false, true);
     }
 
+    private boolean isOptionalTabHidden() {
+        return newsTabShown ? AoiConfig.hideNewsTab.get() : AoiConfig.hideContactsTab.get();
+    }
+
     private void updatePositions() {
-        POSITION_NEWS_OR_CONTACTS = AoiConfig.hideContactsTab.get() ? -1 : 1;
-        POSITION_CALLS_OR_SETTINGS = AoiConfig.hideContactsTab.get() ? 1 : 2;
+        boolean hidden = isOptionalTabHidden();
+        POSITION_NEWS_OR_CONTACTS = hidden ? -1 : 1;
+        POSITION_CALLS_OR_SETTINGS = hidden ? 1 : 2;
         POSITION_PROFILE = POSITION_CALLS_OR_SETTINGS + 1;
     }
 
-    private void checkContactsTab() {
-        if (AoiConfig.hideContactsTab.get() == POSITION_NEWS_OR_CONTACTS < 0) {
+    private void checkOptionalTab() {
+        if (isOptionalTabHidden() == POSITION_NEWS_OR_CONTACTS < 0) {
             return;
         }
-        for (int position = 1; position < getFragmentsCount(); position++) {
+        int oldChats = POSITION_CHATS;
+        int oldCallsOrSettings = POSITION_CALLS_OR_SETTINGS;
+        int oldProfile = POSITION_PROFILE;
+        FragmentState chatsState = fragmentsArr.get(oldChats);
+        fragmentsArr.remove(oldChats);
+        for (int position = 0; position < getFragmentsCount(); position++) {
             dropFragmentAtPosition(position);
         }
-        if (AoiConfig.hideContactsTab.get()) {
-            initialFragmentPosition = Math.max(0, initialFragmentPosition - 1);
-        } else if (initialFragmentPosition > 0) {
-            initialFragmentPosition++;
-        }
+        Arrays.fill(replaceFragmentAtPosition, false);
         updatePositions();
+        if (chatsState != null) {
+            fragmentsArr.put(POSITION_CHATS, chatsState);
+        }
+        if (initialFragmentPosition >= 0) {
+            if (initialFragmentPosition == oldProfile) {
+                initialFragmentPosition = POSITION_PROFILE;
+            } else if (initialFragmentPosition == oldCallsOrSettings) {
+                initialFragmentPosition = POSITION_CALLS_OR_SETTINGS;
+            } else {
+                initialFragmentPosition = POSITION_CHATS;
+            }
+        }
+    }
+
+    @Override
+    public void onBecomeFullyVisible() {
+        super.onBecomeFullyVisible();
+        checkOptionalTabs();
     }
 
     public static final int TABS_COUNT = 4;
@@ -179,6 +205,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     public MainTabsActivity() {
         super();
+        newsTabShown = getMessagesController().newsFeedAllowed();
         updatePositions();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             iBlur3SourceTabGlass = createTabSource(false);
@@ -386,7 +413,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     public View createView(Context context) {
-        checkContactsTab();
+        checkOptionalTab();
+        checkReplacedFragments(false);
         if (MainTabs.isHidden()) {
             initialFragmentPosition = POSITION_CHATS;
         }
@@ -1128,13 +1156,28 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final boolean news = getMessagesController().newsFeedAllowed();
         final boolean calls = getMessagesController().callsTabShown();
         final boolean newsChanged = news != newsTabShown, callsChanged = calls != callsTabShown;
-        if (!newsChanged && !callsChanged) {
-            return;
-        }
         newsTabShown = news;
         callsTabShown = calls;
+        final boolean hiddenChanged = isOptionalTabHidden() != POSITION_NEWS_OR_CONTACTS < 0;
+        if (!newsChanged && !callsChanged && !hiddenChanged) {
+            return;
+        }
         if (newsChanged && POSITION_NEWS_OR_CONTACTS >= 0) replaceFragmentAtPosition[POSITION_NEWS_OR_CONTACTS] = true;
         if (callsChanged) replaceFragmentAtPosition[POSITION_CALLS_OR_SETTINGS] = true;
+        if (hiddenChanged) {
+            if (fragmentView != null && parentLayout != null) {
+                if (parentLayout.getLastFragment() == this) {
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (parentLayout != null && fragmentView != null && isOptionalTabHidden() != POSITION_NEWS_OR_CONTACTS < 0) {
+                            parentLayout.rebuildFragments(parentLayout.getLastFragment() == this ? INavigationLayout.REBUILD_FLAG_REBUILD_LAST : 0);
+                        }
+                    });
+                } else {
+                    parentLayout.rebuildFragments(0);
+                }
+            }
+            return;
+        }
         if (fragmentView != null && tabsView != null) {
             checkUi_optionalTabsVisible(fragmentView.isAttachedToWindow());
             checkContactsTabBadge();
@@ -1181,8 +1224,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private void checkUi_optionalTabsVisible(boolean animated) {
         if (tabsView != null) {
-            tabsView.setViewVisible(tabs[INDEX_NEWS], newsTabShown && POSITION_NEWS_OR_CONTACTS >= 0, animated);
-            tabsView.setViewVisible(tabs[INDEX_CONTACTS], !newsTabShown && POSITION_NEWS_OR_CONTACTS >= 0, animated);
+            tabsView.setViewVisible(tabs[INDEX_NEWS], newsTabShown && !AoiConfig.hideNewsTab.get(), animated);
+            tabsView.setViewVisible(tabs[INDEX_CONTACTS], !newsTabShown && !AoiConfig.hideContactsTab.get(), animated);
             tabsView.setViewVisible(tabs[INDEX_SETTINGS], !callsTabShown, animated);
             tabsView.setViewVisible(tabs[INDEX_CALLS], callsTabShown, animated);
         }

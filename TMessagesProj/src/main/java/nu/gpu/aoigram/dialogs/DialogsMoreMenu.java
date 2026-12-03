@@ -33,7 +33,7 @@ public final class DialogsMoreMenu {
             fragment.presentFragment(new WebBrowserSettings(null));
             return true;
         });
-        if (MainTabs.isSecondTabHidden() && fragment.getMessagesController().newsFeedAllowed()) {
+        if (MainTabs.isNewsTabHidden() && fragment.getMessagesController().newsFeedAllowed()) {
             more.add(R.drawable.outline_news_24, getString(R.string.NewsTitle), Theme.key_actionBarDefaultTitle, () -> {
                 o.dismiss();
                 fragment.presentFragment(new NewsActivity());

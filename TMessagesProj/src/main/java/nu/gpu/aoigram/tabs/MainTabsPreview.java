@@ -33,6 +33,7 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 
 import nu.gpu.aoigram.config.AoiConfig;
+import nu.gpu.aoigram.config.BoolConfig;
 
 @SuppressLint("ViewConstructor")
 public final class MainTabsPreview extends FrameLayout implements FactorAnimator.Target {
@@ -52,6 +53,8 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
     private final View fadeView;
     private final MainTabsLayout tabsView;
     private final GlassTabView[] tabs;
+    private final GlassTabView optionalTab;
+    private final BoolConfig hideOptionalTab;
     private final GlassSourceColor backgroundSource = new GlassSourceColor();
     private final BlurredBackgroundDrawable tabsBackground;
     private final Runnable scrollDown = () -> {
@@ -86,11 +89,15 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
         tabsView.setClipChildren(false);
         tabsView.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
         tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
+        boolean news = controller.newsFeedAllowed();
+        hideOptionalTab = news ? AoiConfig.hideNewsTab : AoiConfig.hideContactsTab;
+        GlassTabView chatsTab = GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
+        optionalTab = news
+                ? GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle)
+                : GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
         tabs = new GlassTabView[]{
-                GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats),
-                controller.newsFeedAllowed()
-                        ? GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle)
-                        : GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts),
+                chatsTab,
+                optionalTab,
                 controller.callsTabShown()
                         ? GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls)
                         : GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings),
@@ -100,8 +107,8 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
             tabsView.addView(tab);
             tabsView.setViewVisible(tab, true, false);
         }
-        tabsView.setViewVisible(tabs[1], !AoiConfig.hideContactsTab.get(), false);
-        tabs[0].setSelected(true, false);
+        tabsView.setViewVisible(optionalTab, !hideOptionalTab.get(), false);
+        chatsTab.setSelected(true, false);
         tabsBackground = backgroundFactory.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourcesProvider));
         tabsBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsBackground);
@@ -123,9 +130,9 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
         compact.setValue(AoiConfig.hideMainTabsTitles.get(), true);
     }
 
-    public void updateContactsTab() {
+    public void updateOptionalTab() {
         if (!compact.isAnimating()) {
-            tabsView.setViewVisible(tabs[1], !AoiConfig.hideContactsTab.get(), true);
+            tabsView.setViewVisible(optionalTab, !hideOptionalTab.get(), true);
         }
     }
 
@@ -187,7 +194,7 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
     @Override
     public void onFactorChangeFinished(int id, float finalFactor, FactorAnimator callee) {
         if (id == ANIMATOR_ID_COMPACT) {
-            post(this::updateContactsTab);
+            post(this::updateOptionalTab);
         }
     }
 

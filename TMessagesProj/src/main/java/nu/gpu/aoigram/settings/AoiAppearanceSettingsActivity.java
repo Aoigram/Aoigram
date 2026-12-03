@@ -105,7 +105,11 @@ public final class AoiAppearanceSettingsActivity extends BaseAoiSettingsActivity
         items.add(visibilityItem);
         if (!MainTabs.isHidden()) {
             items.add(asConfigCheck(AoiConfig.hideMainTabsTitles, R.string.HideMainTabsTitles));
-            items.add(asConfigCheck(AoiConfig.hideContactsTab, getMessagesController().newsFeedAllowed() ? R.string.HideNewsTab : R.string.HideContactsTab));
+            if (getMessagesController().newsFeedAllowed()) {
+                items.add(asConfigCheck(AoiConfig.hideNewsTab, R.string.HideNewsTab));
+            } else {
+                items.add(asConfigCheck(AoiConfig.hideContactsTab, R.string.HideContactsTab));
+            }
         }
         items.add(UItem.asShadow(null));
     }
@@ -177,8 +181,8 @@ public final class AoiAppearanceSettingsActivity extends BaseAoiSettingsActivity
         } else if (item.object == AoiConfig.hideMainTabsTitles) {
             mainTabsPreview.updateTitles();
             parentLayout.rebuildFragments(0);
-        } else if (item.object == AoiConfig.hideContactsTab) {
-            mainTabsPreview.updateContactsTab();
+        } else if (item.object == AoiConfig.hideContactsTab || item.object == AoiConfig.hideNewsTab) {
+            mainTabsPreview.updateOptionalTab();
             parentLayout.rebuildFragments(0);
         }
     }

@@ -65,6 +65,7 @@ public final class AoiConfig {
     public static final IntConfig mainTabsVisibility = register(new IntConfig("mainTabsVisibility", MainTabs.ALWAYS));
     public static final BoolConfig hideMainTabsTitles = register(new BoolConfig("hideMainTabsTitles", false));
     public static final BoolConfig hideContactsTab = register(new BoolConfig("hideContactsTab", false));
+    public static final BoolConfig hideNewsTab = register(new BoolConfig("hideNewsTab", false));
 
     public static final StringConfig translationProvider = register(new StringConfig("translationProvider", "google"));
     public static final StringConfig translationLanguage = register(new StringConfig("translationLanguage", ""));
