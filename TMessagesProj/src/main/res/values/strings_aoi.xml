@@ -63,6 +63,7 @@
     <string name="StickerSizePreviewQuote">Show me!</string>
     <string name="StickerSizePreviewReply">So cute! 🥰</string>
     <string name="StickerSizePreviewMeow">Meow~</string>
+    <string name="RecentStickersMore">More</string>
     <string name="ShowOnlineStatus">Show online status</string>
     <string name="ShowOnlineStatusInfo">Yellow, orange and red mean last seen within 15, 30 and 60 minutes.</string>
     <string name="PullUpToSwitch">Pull up to switch</string>

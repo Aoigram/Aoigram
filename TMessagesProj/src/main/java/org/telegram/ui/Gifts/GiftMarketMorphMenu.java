@@ -29,6 +29,17 @@ import org.telegram.ui.Components.LayoutHelper;
 
 public class GiftMarketMorphMenu extends FrameLayout {
 
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (closing) return;
+        spring.cancel();
+        if (anchorBg != null && !keepAnchorBg) {
+            anchorBg.setAlpha(255);
+        }
+        anchor.setAlpha(1f);
+    }
+
     /** Draws what lies under the menu, in this view's coordinates (the menu fills its parent). */
     public interface Backdrop {
         void draw(Canvas canvas);

@@ -149,6 +149,7 @@ import org.telegram.ui.Components.emojiview.FoundStickerPackCell;
 import org.telegram.ui.Components.emojiview.FoundStickerPacksHeaderCell;
 import org.telegram.ui.Components.inset.InAppKeyboardInsetView;
 import org.telegram.ui.ContentPreviewViewer;
+import org.telegram.ui.Gifts.GiftMarketMorphMenu;
 import org.telegram.ui.StickersActivity;
 import org.telegram.utils.glass.GlassEngine;
 import org.telegram.utils.glass.positions.GlassPositionsArray;
@@ -169,12 +170,27 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 import me.vkryl.core.BitwiseUtils;
 
+import nu.gpu.aoigram.chat.RecentStickers;
+
 @SuppressLint("ViewConstructor")
 public class EmojiView extends FrameLayout implements
         Theme.Colorable,
         FactorAnimator.Target,
         NotificationCenter.NotificationCenterDelegate,
         InAppKeyboardInsetView {
+
+    private GiftMarketMorphMenu aoiRecentLimitMenu;
+
+    private void aoiShowRecentLimitMenu(View anchor) {
+        aoiRecentLimitMenu = RecentStickers.showLimitMenu(fragment, this, stickersGridView, anchor, resourcesProvider, glassDesign, stickersGridAdapter::aoiAnimateRecentLimitChange);
+    }
+
+    private void aoiExpandRecentStickers(View cell) {
+        if (RecentStickers.stepUp()) {
+            cell.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        }
+        stickersGridAdapter.aoiAnimateRecentLimitChange();
+    }
 
     private static final int SEARCH_SELECTED_PACK_HEADER_ANIMATION_SIZE = 15;
 
@@ -2270,6 +2286,7 @@ public class EmojiView extends FrameLayout implements
                 }
             };
             glassEngine.addScrolledView(stickersGridView);
+            stickersGridView.setItemAnimator(RecentStickers.createItemAnimator());
             stickersGridView.setLayoutManager(stickersLayoutManager = new GridLayoutManager(context, 5) {
                 @Override
                 public void smoothScrollToPosition(RecyclerView recyclerView, RecyclerView.State state, int position) {
@@ -5899,7 +5916,7 @@ public class EmojiView extends FrameLayout implements
         }
         MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, null, document, (int) (System.currentTimeMillis() / 1000), false);
         boolean wasEmpty = recentStickers.isEmpty();
-        recentStickers = MediaDataController.getInstance(currentAccount).getRecentStickers(MediaDataController.TYPE_IMAGE, true);
+        recentStickers = RecentStickers.load(currentAccount);
         if (stickersGridAdapter != null) {
             stickersGridAdapter.notifyDataSetChanged();
         }
@@ -6344,6 +6361,7 @@ public class EmojiView extends FrameLayout implements
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        AndroidUtilities.removeFromParent(aoiRecentLimitMenu);
         if (colorPickerView != null && colorPickerView.isShowing()) {
             colorPickerView.dismiss();
         }
@@ -6356,22 +6374,11 @@ public class EmojiView extends FrameLayout implements
         } else {
             int previousCount = recentStickers.size();
             int previousCount2 = favouriteStickers.size();
-            recentStickers = MediaDataController.getInstance(currentAccount).getRecentStickers(MediaDataController.TYPE_IMAGE, true);
             favouriteStickers = MediaDataController.getInstance(currentAccount).getRecentStickers(MediaDataController.TYPE_FAVE);
             if (UserConfig.getInstance(currentAccount).isPremium()) {
                 premiumStickers = MediaDataController.getInstance(currentAccount).getRecentStickers(MediaDataController.TYPE_PREMIUM_STICKERS);
             } else {
                 premiumStickers = new ArrayList<>();
-            }
-            for (int a = 0; a < favouriteStickers.size(); a++) {
-                TLRPC.Document favSticker = favouriteStickers.get(a);
-                for (int b = 0; b < recentStickers.size(); b++) {
-                    TLRPC.Document recSticker = recentStickers.get(b);
-                    if (recSticker.dc_id == favSticker.dc_id && recSticker.id == favSticker.id) {
-                        recentStickers.remove(b);
-                        break;
-                    }
-                }
             }
             if (MessagesController.getInstance(currentAccount).premiumFeaturesBlocked()) {
                 for (int a = 0; a < favouriteStickers.size(); a++) {
@@ -6380,13 +6387,8 @@ public class EmojiView extends FrameLayout implements
                         a--;
                     }
                 }
-                for (int a = 0; a < recentStickers.size(); a++) {
-                    if (MessageObject.isPremiumSticker(recentStickers.get(a))) {
-                        recentStickers.remove(a);
-                        a--;
-                    }
-                }
             }
+            recentStickers = RecentStickers.load(currentAccount);
             if (previousCount != recentStickers.size() || previousCount2 != favouriteStickers.size()) {
                 updateStickerTabs(false);
             }
@@ -6854,6 +6856,70 @@ public class EmojiView extends FrameLayout implements
     }
 
     private class StickersGridAdapter extends RecyclerListView.SelectionAdapter {
+        private ArrayList<TLRPC.Document> aoiRecentCells;
+        private int aoiRecentMoreCount;
+
+        private int aoiRecentSlotCount() {
+            return (int) Math.ceil(aoiRecentCells.size() / (float) stickersPerRow) * stickersPerRow;
+        }
+
+        private void aoiAnimateRecentLimitChange() {
+            if (frozen) return;
+            int headerPos = aoiRecentCells.isEmpty() ? -1 : getPositionForPack("recent");
+            int oldSlotCount = aoiRecentSlotCount();
+            boolean oldHasMore = aoiRecentMoreCount > 0;
+            int oldTotalItems = totalItems;
+            updateItems();
+            int newSlotCount = aoiRecentSlotCount();
+            int delta = newSlotCount - oldSlotCount;
+            if (headerPos < 0 || getPositionForPack("recent") != headerPos || totalItems - oldTotalItems != delta) {
+                super.notifyDataSetChanged();
+                return;
+            }
+            boolean newHasMore = aoiRecentMoreCount > 0;
+            int oldMorePos = headerPos + oldSlotCount;
+            int newMorePos = headerPos + newSlotCount;
+            if (delta > 0) {
+                if (newHasMore) {
+                    notifyItemRangeInserted(oldMorePos, delta);
+                    notifyItemChanged(newMorePos, RecentStickers.PAYLOAD);
+                } else {
+                    notifyItemChanged(oldMorePos);
+                    notifyItemRangeInserted(oldMorePos + 1, delta);
+                }
+            } else if (delta < 0) {
+                if (oldHasMore) {
+                    super.notifyItemRangeRemoved(newMorePos, -delta);
+                    notifyItemChanged(newMorePos, RecentStickers.PAYLOAD);
+                } else {
+                    super.notifyItemRangeRemoved(newMorePos + 1, -delta);
+                    notifyItemChanged(newMorePos);
+                }
+            }
+            notifyItemChanged(headerPos, RecentStickers.PAYLOAD);
+            if (stickerSets.isEmpty()) {
+                notifyItemChanged(totalItems, RecentStickers.PAYLOAD);
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List payloads) {
+            if (payloads.contains(RecentStickers.PAYLOAD) && holder.getItemViewType() == 2) {
+                aoiBindRecentHeader((StickerSetNameCell) holder.itemView, true);
+                return;
+            }
+            super.onBindViewHolder(holder, position, payloads);
+        }
+
+        private void aoiBindRecentHeader(StickerSetNameCell cell, boolean animated) {
+            int limit = RecentStickers.limit();
+            if (limit > RecentStickers.DEFAULT_LIMIT) {
+                cell.setEdit(RecentStickers.badgeText(limit), EmojiView.this::aoiShowRecentLimitMenu, animated);
+            } else {
+                cell.hideEdit(animated);
+            }
+        }
 
         private Context context;
         private int stickersPerRow;
@@ -6899,7 +6965,7 @@ public class EmojiView extends FrameLayout implements
             if (object != null) {
                 if (object instanceof TLRPC.Document) {
                     if (object instanceof TLRPC.TL_documentEmpty) {
-                        return 7;
+                        return object == RecentStickers.MORE_ITEM ? 8 : 7;
                     }
                     return 0;
                 } else if (object instanceof String) {
@@ -6995,7 +7061,7 @@ public class EmojiView extends FrameLayout implements
                                 }
                             } else {
                                 Object object = cache.get(holder.getAdapterPosition());
-                                if (object == recentStickers) {
+                                if (object == aoiRecentCells) {
                                     AlertDialog alertDialog = new AlertDialog.Builder(context)
                                             .setTitle(getString(R.string.ClearRecentStickersAlertTitle))
                                             .setMessage(getString(R.string.ClearRecentStickersAlertMessage))
@@ -7086,6 +7152,9 @@ public class EmojiView extends FrameLayout implements
                     layout.addView(containerLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL, 8, 8, 8, 8));
                     view = layout;
                     break;
+                case 8:
+                    view = new RecentStickers.MoreCell(context, EmojiView.this.resourcesProvider, EmojiView.this::aoiExpandRecentStickers);
+                    break;
             }
             return new RecyclerListView.Holder(view);
         }
@@ -7113,7 +7182,7 @@ public class EmojiView extends FrameLayout implements
                                 documents = ((TLRPC.TL_messages_stickerSet) pack).documents;
                             } else if (pack instanceof String) {
                                 if ("recent".equals(pack)) {
-                                    documents = recentStickers;
+                                    documents = aoiRecentCells;
                                 } else {
                                     documents = favouriteStickers;
                                 }
@@ -7161,8 +7230,9 @@ public class EmojiView extends FrameLayout implements
                                 }
                                 cell.setHeaderOnClick(v -> delegate.onShowStickerSet(set.set, null, false));
                             }
-                        } else if (object == recentStickers) {
+                        } else if (object == aoiRecentCells) {
                             cell.setText(getString(R.string.RecentStickers), R.drawable.msg_close, getString(R.string.ClearRecentStickersAlertTitle));
+                            aoiBindRecentHeader(cell, false);
                         } else if (object == favouriteStickers) {
                             cell.setText(getString(R.string.FavoriteStickers), 0);
                         } else if (object == premiumStickers) {
@@ -7179,6 +7249,10 @@ public class EmojiView extends FrameLayout implements
                 case 5: {
                     StickerSetNameCell cell = (StickerSetNameCell) holder.itemView;
                     cell.setText(MediaDataController.getInstance(currentAccount).loadFeaturedPremium ? getString(R.string.FeaturedStickersPremium) : getString(R.string.FeaturedStickers), R.drawable.msg_close, getString(R.string.AccDescrCloseTrendingStickers));
+                    break;
+                }
+                case 8: {
+                    ((RecentStickers.MoreCell) holder.itemView).setCount(aoiRecentMoreCount);
                     break;
                 }
             }
@@ -7226,7 +7300,9 @@ public class EmojiView extends FrameLayout implements
                     documents = favouriteStickers;
                     packStartPosition.put(key = "fav", totalItems);
                 } else if (a == -2) {
-                    documents = recentStickers;
+                    int shown = RecentStickers.shown(recentStickers.size(), stickersPerRow, !disableStickerEditor);
+                    aoiRecentMoreCount = recentStickers.size() - shown;
+                    documents = aoiRecentCells = RecentStickers.cells(recentStickers, shown, !disableStickerEditor);
                     if (!documents.isEmpty() && !disableStickerEditor) {
                         isAddedStickerBtnSet = true;
                     }
@@ -7304,6 +7380,7 @@ public class EmojiView extends FrameLayout implements
 
         @Override
         public void notifyDataSetChanged() {
+            AndroidUtilities.removeFromParent(aoiRecentLimitMenu);
             updateItems();
             super.notifyDataSetChanged();
         }
@@ -10263,6 +10340,9 @@ public class EmojiView extends FrameLayout implements
 
     public void setShowing(boolean showing) {
         this.showing = showing;
+        if (!showing) {
+            AndroidUtilities.removeFromParent(aoiRecentLimitMenu);
+        }
         updateStickerTabsPosition();
     }
 

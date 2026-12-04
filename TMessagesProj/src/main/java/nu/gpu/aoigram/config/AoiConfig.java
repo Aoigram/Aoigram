@@ -12,6 +12,7 @@ import org.telegram.tgnet.ConnectionsManager;
 
 import java.util.ArrayList;
 
+import nu.gpu.aoigram.chat.RecentStickers;
 import nu.gpu.aoigram.chat.VideoMessageCamera;
 import nu.gpu.aoigram.dialogs.FolderIcons;
 import nu.gpu.aoigram.dialogs.FolderUnreadCounter;
@@ -103,6 +104,7 @@ public final class AoiConfig {
     public static final StringConfig llmRequestBodies = register(new StringConfig("llmRequestBodies", "{}"));
 
     public static final IntConfig stickerSize = register(new IntConfig("stickerSize", 80));
+    public static final IntConfig recentStickersLimit = register(new IntConfig("recentStickersLimit", RecentStickers.DEFAULT_LIMIT));
     public static final BoolConfig showOnlineStatus = register(new BoolConfig("showOnlineStatus", false));
     public static final BoolConfig pullToNextChannel = register(new BoolConfig("pullToNextChannel", true));
     public static final BoolConfig pullToNextTopic = register(new BoolConfig("pullToNextTopic", true));

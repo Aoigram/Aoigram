@@ -39,6 +39,8 @@ import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.ForegroundColorSpanThemable;
 import org.telegram.ui.ActionBar.ThemeDescription;
 import org.telegram.ui.Components.ColorSpanUnderline;
+import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.ui.Components.HideViewAfterAnimation;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
@@ -46,6 +48,39 @@ import org.telegram.ui.Components.ScaleStateListAnimator;
 import java.util.List;
 
 public class StickerSetNameCell extends FrameLayout {
+    public void setEdit(CharSequence text, View.OnClickListener whenClickedEdit, boolean animated) {
+        editView.animate().setListener(null).cancel();
+        editView.setText(text);
+        editView.setOnClickListener(whenClickedEdit);
+        if (animated) {
+            if (editView.getVisibility() != View.VISIBLE) {
+                editView.setVisibility(View.VISIBLE);
+                editView.setAlpha(0f);
+                editView.setTranslationX(dp(-6));
+            }
+            editView.animate().alpha(1f).translationX(0f).setDuration(180)
+                    .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT).start();
+        } else {
+            editView.setVisibility(View.VISIBLE);
+            editView.setAlpha(1f);
+            editView.setTranslationX(0f);
+        }
+    }
+
+    public void hideEdit(boolean animated) {
+        editView.animate().setListener(null).cancel();
+        editView.setOnClickListener(null);
+        if (animated && editView.getVisibility() == View.VISIBLE) {
+            editView.animate().alpha(0f).translationX(dp(-6)).setDuration(180)
+                    .setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT)
+                    .setListener(new HideViewAfterAnimation(editView)).start();
+        } else {
+            editView.setVisibility(View.GONE);
+            editView.setAlpha(1f);
+            editView.setTranslationX(0f);
+        }
+    }
+
     public int position;
 
     private final TextView textView;
@@ -198,13 +233,11 @@ public class StickerSetNameCell extends FrameLayout {
                 buttonView.setVisibility(INVISIBLE);
             }
         }
-        editView.setVisibility(View.GONE);
+        hideEdit(false);
     }
 
     public void setEdit(View.OnClickListener whenClickedEdit) {
-        editView.setVisibility(View.VISIBLE);
-        editView.setText(LocaleController.getString(R.string.EditPack));
-        editView.setOnClickListener(whenClickedEdit);
+        setEdit(LocaleController.getString(R.string.EditPack), whenClickedEdit, false);
     }
 
     public void setHeaderOnClick(View.OnClickListener listener) {
