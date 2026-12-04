@@ -233,9 +233,13 @@ import me.vkryl.android.animator.FactorAnimator;
 
 import nu.gpu.aoigram.chat.VideoMessageCamera;
 import nu.gpu.aoigram.config.AoiConfig;
+import nu.gpu.aoigram.translate.AutoSendTranslation;
 import nu.gpu.aoigram.translate.InputTranslation;
 import nu.gpu.aoigram.translate.InputTranslationMenu;
+import nu.gpu.aoigram.translate.TranslationOptions;
+import nu.gpu.aoigram.translate.TranslationTask;
 import nu.gpu.aoigram.typeface.AppleLogoSpan;
+import nu.gpu.aoigram.utils.ErrorFeedback;
 
 public class ChatActivityEnterView extends FrameLayout implements
     NotificationCenter.NotificationCenterDelegate,
@@ -245,6 +249,8 @@ public class ChatActivityEnterView extends FrameLayout implements
     FactorAnimator.Target, Theme.Colorable
 {
     private final InputTranslation aoiInputTranslation = new InputTranslation();
+    private TranslationTask aoiAutoSendTask;
+    private String aoiAutoSendOriginal;
     public ViewGroup aoiStoryMenuContainer;
     private boolean aoiVideoCameraChosen;
 
@@ -7719,28 +7725,42 @@ public class ChatActivityEnterView extends FrameLayout implements
         // separates it from the send actions.
         final boolean autoRewriteOn = canAutoRewrite() && AiAlways.get(currentAccount, aiDialogId()) != null;
         boolean aiItem = false;
+        final Runnable openEditor = () -> {
+            if (messageSendPreview != null) {
+                messageSendPreview.dismiss(false);
+                messageSendPreview = null;
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                if (destroyed || !canOpenAiEditor()) return;
+                openAiEditor();
+            }, 120);
+        };
         if (autoRewriteOn) {
-            options.add(0, menuAiIcon(), getString(R.string.AIAutoRewriteTurnOff), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
+            final AiAlways.Setting aoiAuto = AutoSendTranslation.get(currentAccount, aiDialogId());
+            Runnable turnOff = () -> {
                 if (messageSendPreview != null) {
                     messageSendPreview.dismiss(false);
                     messageSendPreview = null;
                 }
                 AiAlways.set(currentAccount, aiDialogId(), null);
                 updateAiAlways();
-                AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
-            });
+                AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false, aoiAuto != null), 320);
+            };
+            if (aoiAuto != null) {
+                options.add(aoiAuto.provider == TranslationOptions.LLM ? R.drawable.msg_ai_translate : R.drawable.msg_translate, getString(R.string.AutoTranslateTurnOff), aoiAuto.label, turnOff);
+                options.getLast().setItemHeight(56);
+            } else {
+                options.add(0, menuAiIcon(), getString(R.string.AIAutoRewriteTurnOff), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, turnOff);
+            }
+            if (canOpenAiEditor()) {
+                options.getLast().setOnLongClickListener(v -> {
+                    openEditor.run();
+                    return true;
+                });
+            }
             aiItem = true;
         } else if (canOpenAiEditor()) {
-            options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
-                if (messageSendPreview != null) {
-                    messageSendPreview.dismiss(false);
-                    messageSendPreview = null;
-                }
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (destroyed || !canOpenAiEditor()) return;
-                    openAiEditor();
-                }, 120);
-            });
+            options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, openEditor);
             aiItem = true;
         }
 
@@ -8637,10 +8657,13 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
             @Override public void onTextChanged(CharSequence cs, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable e) {
+                if (aoiAutoSendTask != null && !TextUtils.equals(aoiAutoSendOriginal, e.toString())) {
+                    aiAlwaysCancel(false);
+                }
                 if (!wasEmpty || ignoreTextChange || innerTextChange > 0 || messageEditText == null || !messageEditText.hasFocus()) return;
                 if (e == null || TextUtils.isEmpty(e.toString().trim())) return;
                 if (!canAutoRewrite() || AiAlways.get(currentAccount, aiDialogId()) == null) return;
-                AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(true), 250);
+                AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(true, AutoSendTranslation.get(currentAccount, aiDialogId()) != null), 250);
             }
         });
         messageEditText.addTextChangedListener(new TextWatcher() {
@@ -8869,16 +8892,20 @@ public class ChatActivityEnterView extends FrameLayout implements
      *  AI button (also for All Styles on the Enhance island, which used to get a sheet without Send / Always) */
     private void openAiEditorFor(CharSequence src, Utilities.Callback<CharSequence> onUse) {
         if (messageEditText == null) return;
+        if (aiBusy) aiAlwaysCancel(false);
         final long dialogId = parentFragment != null ? parentFragment.getDialogId() : dialog_id;
+        final boolean wasAoiAuto = AutoSendTranslation.get(currentAccount, aiDialogId()) != null;
         final boolean wasAuto = AiAlways.get(currentAccount, aiDialogId()) != null; // [AI-REWRITE-MENU]
         final AIEditorAlert sheet = new AIEditorAlert(getContext(), resourcesProvider);
         sheet.setOnHideListener(d -> {
+            final boolean nowAoiAuto = AutoSendTranslation.get(currentAccount, aiDialogId()) != null;
             final boolean nowAuto = AiAlways.get(currentAccount, aiDialogId()) != null;
             // [AI-REWRITE-HINT] ON: the sheet closes with Auto-Rewrite on (just turned on, or Apply put a styled text in the
             // field); OFF: it was turned off there and the plain text is back. Both only with text in the field.
-            if (nowAuto || wasAuto) AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(nowAuto), 180);
+            if (nowAuto || wasAuto) AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(nowAuto, nowAuto ? nowAoiAuto : wasAoiAuto), 180);
         });
         sheet
+            .setReplyMessage(replyingMessageObject)
             .setText(src)
             .setOnAlwaysChanged(this::updateAiAlways) // [AI-ALWAYS]
             .setOnUse(t -> {
@@ -9246,7 +9273,7 @@ public class ChatActivityEnterView extends FrameLayout implements
     // [AI-REWRITE-MENU] the two-line tooltip over the send button (bold state, regular how-to), its tail on the button
     private HintView2 autoRewriteHint;
     private boolean autoRewriteHintOn;
-    private void showAutoRewriteHint(boolean on) {
+    private void showAutoRewriteHint(boolean on, boolean translate) {
         if (destroyed || sendButton == null || getWidth() == 0) return;
         // user 11-25: only with text in the field — empty, the button is the mic and its long press records a voice
         final Editable typed = messageEditText != null ? messageEditText.getText() : null;
@@ -9266,7 +9293,10 @@ public class ChatActivityEnterView extends FrameLayout implements
         hint.setRounding(13);
         setHintGlass(hint);
         hint.setMultilineText(true);
-        hint.setText(AndroidUtilities.replaceTags(getString(on ? R.string.AIAutoRewriteOnHint : R.string.AIAutoRewriteOffHint)));
+        int hintRes = translate
+                ? (on ? R.string.AutoTranslateOnHint : R.string.AutoTranslateOffHint)
+                : (on ? R.string.AIAutoRewriteOnHint : R.string.AIAutoRewriteOffHint);
+        hint.setText(AndroidUtilities.replaceTags(getString(hintRes)));
         addView(hint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 200, Gravity.TOP, 0, 0, 0, 0));
         placeAutoRewriteHint(hint);
         // user 11-26: the OFF tooltip once stood mid-screen — it was placed once while the send menu was still closing;
@@ -9353,6 +9383,9 @@ public class ChatActivityEnterView extends FrameLayout implements
     public void updateAiAlways() {
         if (!(sendButton instanceof SendButton)) return;
         final boolean on = AiAlways.get(currentAccount, aiDialogId()) != null;
+        if (!on && aiBusy) {
+            aiAlwaysCancel(false);
+        }
         if (aiFx == null) {
             if (!on) return;
             aiFx = new AiAlways.SendFx(sendButton);
@@ -9442,6 +9475,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             aiAppliedText = null;
             if (same) return false;
         }
+        if (setting.provider != AutoSendTranslation.TELEGRAM_AI && !AutoSendTranslation.hasTranslatableText(currentAccount, ed)) {
+            return false;
+        }
         updateAiAlways();
         aiBusy = true;
         if (aiFx != null) {
@@ -9449,7 +9485,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             aiFx.setBusy(true);
         }
         final CharSequence src = new SpannableStringBuilder(ed);
-        aiReqId = AiAlways.request(currentAccount, src, setting, (result, err) -> {
+        final Utilities.Callback2<CharSequence, TLRPC.TL_error> done = (result, err) -> {
             aiReqId = -1;
             if (!aiBusy) return; // cancelled
             final Editable now = messageEditText != null ? messageEditText.getText() : null;
@@ -9487,11 +9523,32 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             }};
             AndroidUtilities.runOnUIThread(aiSendRunnable, dur + 140);
-        });
+        };
+        if (setting.provider != AutoSendTranslation.TELEGRAM_AI) {
+            aoiAutoSendTask = new TranslationTask();
+            aoiAutoSendOriginal = original;
+            AutoSendTranslation.translate(aoiAutoSendTask, currentAccount, aiDialogId(), replyingMessageObject, src, setting.provider, setting.lang, (result, error) -> {
+                aoiAutoSendTask = null;
+                if (error != null) {
+                    aiAlwaysCancel(false);
+                    if (parentFragment != null) {
+                        ErrorFeedback.show(error, BulletinFactory.of(parentFragment), parentFragment::showDialog, true);
+                    }
+                    return;
+                }
+                done.run(applyMessageEntities(result.entities, result.text, messageEditText.getPaint().getFontMetricsInt()), null);
+            });
+            return true;
+        }
+        aiReqId = AiAlways.request(currentAccount, src, setting, done);
         return true;
     }
 
     private void aiAlwaysCancel(boolean error) {
+        if (aoiAutoSendTask != null) {
+            aoiAutoSendTask.cancel();
+            aoiAutoSendTask = null;
+        }
         if (aiReqId >= 0) {
             ConnectionsManager.getInstance(currentAccount).cancelRequest(aiReqId, true);
             aiReqId = -1;
@@ -11228,7 +11285,10 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     public void setDialogId(long id, int account) {
-        if (dialog_id != id || currentAccount != account) aoiInputTranslation.cancel();
+        if (dialog_id != id || currentAccount != account) {
+            aoiInputTranslation.cancel();
+            aiAlwaysCancel(false);
+        }
         dialog_id = id;
         AndroidUtilities.runOnUIThread(this::updateAiAlways); // [AI-ALWAYS] after the account switch below
         if (currentAccount != account) {

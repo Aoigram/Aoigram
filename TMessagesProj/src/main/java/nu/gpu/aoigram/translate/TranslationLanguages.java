@@ -34,6 +34,7 @@ public final class TranslationLanguages {
             case "nb" -> code = "no";
             case "he", "iw" -> code = legacyCodes ? "iw" : "he";
             case "jv", "jw" -> code = legacyCodes ? "jw" : "jv";
+            case "fil" -> code = "tl";
         }
         if (provider == TranslationOptions.BING && code.equals("sr")) return "sr-Cyrl";
         if (code.startsWith("zh")) {
@@ -43,6 +44,7 @@ public final class TranslationLanguages {
             return traditional ? "zh-TW" : "zh-CN";
         }
         if (provider == TranslationOptions.BING && code.equals("no")) return "nb";
+        if (provider == TranslationOptions.BING && code.equals("tl")) return "fil";
         if (provider == TranslationOptions.BING && code.equals("pt-pt")) return "pt-PT";
         if (provider == TranslationOptions.YANDEX && code.equals("pt-br")) return "pt-BR";
         if (provider == TranslationOptions.LLM) return code;

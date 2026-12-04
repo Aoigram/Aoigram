@@ -292,6 +292,10 @@
     <string name="InputTranslate">Translate (%1$s)</string>
     <string name="InputTranslateWithAI">Translate with AI (%1$s)</string>
     <string name="InputTranslationDone">Text translated</string>
+    <string name="AutoTranslateTurnOff">Turn Off Auto-Translate</string>
+    <string name="AutoTranslateOnHint">**Auto-Translate is ON**\nTap and hold to turn it off.</string>
+    <string name="AutoTranslateOffHint">**Auto-Translate is OFF**\nTap and hold to turn it on.</string>
+    <string name="AutoTranslateFooter">Every message you send in this chat will be translated with these settings.</string>
     <string name="CopyPhoto">Copy Photo</string>
     <string name="PhotoCopied">Photo copied to clipboard</string>
     <string name="CopySticker">Copy Sticker</string>

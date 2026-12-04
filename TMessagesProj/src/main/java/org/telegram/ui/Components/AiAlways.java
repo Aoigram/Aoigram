@@ -37,11 +37,14 @@ import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_aicompose;
 
+import nu.gpu.aoigram.translate.AutoSendTranslation;
+
 public class AiAlways {
 
     // ---------------------------------------------------------------- per-chat setting
 
     public static class Setting {
+        public int provider = AutoSendTranslation.TELEGRAM_AI;
         public boolean proofread, emojify;
         public String lang;                         // translate_to_lang, null = not a translation
         public TL_aicompose.InputAiComposeTone tone; // may be null
@@ -74,6 +77,7 @@ public class AiAlways {
 
     public static Setting get(int account, long dialogId) {
         if (dialogId == 0) return null;
+        if (AutoSendTranslation.get(account, dialogId) instanceof Setting custom) return custom;
         if (!localOnly(dialogId)) {
             final TL_aicompose.inputAiComposeStyle style = MediaDataController.getInstance(account).getAiChatStyle(dialogId);
             if (style != null) return fromStyle(account, style);
@@ -112,6 +116,8 @@ public class AiAlways {
 
     public static void set(int account, long dialogId, Setting s) {
         if (dialogId == 0) return;
+        AutoSendTranslation.set(account, dialogId, s);
+        if (s != null && s.provider != AutoSendTranslation.TELEGRAM_AI) return;
         final boolean local = s != null && (s.proofread || localOnly(dialogId));
         setLocal(account, dialogId, local ? s : null);
         if (!localOnly(dialogId)) {

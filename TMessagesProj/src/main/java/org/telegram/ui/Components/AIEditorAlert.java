@@ -98,8 +98,115 @@ import org.telegram.ui.Stories.recorder.HintView2;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Locale;
+
+import nu.gpu.aoigram.translate.AutoSendTranslation;
+import nu.gpu.aoigram.translate.TranslationLanguages;
+import nu.gpu.aoigram.translate.TranslationTask;
+import nu.gpu.aoigram.utils.ErrorFeedback;
 
 public class AIEditorAlert extends BottomSheetWithRecyclerListView implements NotificationCenter.NotificationCenterDelegate {
+
+    private int translationProvider = AutoSendTranslation.defaultProvider();
+    private MessageObject replyMessage;
+    private TranslationTask translationTask;
+
+    public AIEditorAlert setReplyMessage(MessageObject replyMessage) {
+        this.replyMessage = replyMessage;
+        return this;
+    }
+
+    private boolean useCustomTranslationProvider() {
+        return translationProvider != AutoSendTranslation.TELEGRAM_AI;
+    }
+
+    private void selectTranslationProvider(int provider) {
+        if (translationProvider == provider) return;
+        cancelRequest();
+        translationProvider = provider;
+        to_lang = AutoSendTranslation.resolveLanguage(provider, to_lang);
+        lastRequest[TAB_TRANSLATE] = null;
+        showLimit = false;
+        request();
+        adapter.update(true);
+    }
+
+    private void requestCustomTranslation(Utilities.Callback2<TLRPC.TL_composedMessageWithAI, TLRPC.TL_error> done) {
+        translationTask = new TranslationTask();
+        AutoSendTranslation.translate(translationTask, currentAccount, dialogId, replyMessage, text, translationProvider, to_lang, (result, error) -> {
+            translationTask = null;
+            if (error != null) {
+                ErrorFeedback.show(error, BulletinFactory.of(bulletinContainer, resourcesProvider), AlertDialog::show, true);
+                done.run(null, null);
+                return;
+            }
+            TLRPC.TL_composedMessageWithAI res = new TLRPC.TL_composedMessageWithAI();
+            res.result_text = result;
+            done.run(res, null);
+        });
+    }
+
+    private void fillCustomLanguageMenu(ItemOptions o, ScrollView scrollView, LinearLayout list, EditTextBoldCursor searchField, ImageView clearButton, TextView emptyView) {
+        var allLanguages = TranslationLanguages.list(translationProvider);
+        int topRows = list.getChildCount();
+        addChecked(o, list, true, capitalFirst(languageName(to_lang)), null);
+        HashSet<String> suggestedSeen = new HashSet<>();
+        for (TranslateController.Language lng : TranslateController.getSuggestedLanguages(null)) {
+            if (!TranslationLanguages.supports(translationProvider, lng.code)) {
+                continue;
+            }
+            String code = TranslationLanguages.map(translationProvider, lng.code);
+            if (code.equalsIgnoreCase(to_lang) || !suggestedSeen.add(code.toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            addChecked(o, list, false, lng.displayName, () -> {
+                cancelRequest();
+                to_lang = code;
+                request();
+            });
+        }
+        ActionBarPopupWindow.GapView gap = new ActionBarPopupWindow.GapView(getContext(), resourcesProvider);
+        gap.setTag(R.id.fit_width_tag, 1);
+        list.addView(gap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
+        int allStart = list.getChildCount();
+        for (TranslationLanguages.Language lng : allLanguages) {
+            String code = lng.code();
+            addChecked(o, list, code.equalsIgnoreCase(to_lang), TranslationLanguages.label(capitalFirst(lng.name()), lng.pinned()), () -> {
+                cancelRequest();
+                to_lang = code;
+                request();
+            });
+        }
+        searchField.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable e) {
+                String q = e.toString().trim().toLowerCase(Locale.ROOT);
+                boolean searching = !q.isEmpty();
+                clearButton.setVisibility(e.length() > 0 ? View.VISIBLE : View.GONE);
+                for (int i = topRows; i < allStart; ++i) {
+                    list.getChildAt(i).setVisibility(searching ? View.GONE : View.VISIBLE);
+                }
+                int shown = 0;
+                for (int i = 0; i < allLanguages.size(); ++i) {
+                    TranslationLanguages.Language lng = allLanguages.get(i);
+                    String hay = (lng.name() + " " + lng.nativeName()).toLowerCase(Locale.ROOT);
+                    boolean match = !searching || hay.contains(q) || lng.code().toLowerCase(Locale.ROOT).startsWith(q);
+                    list.getChildAt(allStart + i).setVisibility(match ? View.VISIBLE : View.GONE);
+                    if (match) shown++;
+                }
+                emptyView.setVisibility(searching && shown == 0 ? View.VISIBLE : View.GONE);
+                scrollView.scrollTo(0, 0);
+            }
+        });
+    }
 
     public static class PromptTone extends TL_aicompose.AiComposeTone {}
 
@@ -286,10 +393,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         updateStyles();
         styleTabs.selectTab(-1);
 
-        to_lang = MessagesController.getGlobalMainSettings().getString("translate_to_language", LocaleController.getInstance().getCurrentLocale().getLanguage());
-        if (to_lang == null) {
-            to_lang = TranslateController.currentLanguage();
-        }
+        to_lang = AutoSendTranslation.resolveLanguage(translationProvider, null);
 
         ignoreTouchActionBar = false;
         headerMoveTop = dp(12);
@@ -373,6 +477,9 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         recyclerListView.setOnItemClickListener((view, position) -> {
             final UItem item = adapter.getItem(position - 1);
             if (item == null) return;
+            if (item.id == 19) {
+                AutoSendTranslation.showProviderMenu(container, view, resourcesProvider, translationProvider, this::selectTranslationProvider);
+            }
         });
 
         takeTranslationIntoAccount = true;
@@ -407,6 +514,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
 
     @Override
     public void dismiss() {
+        cancelRequest();
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.loadedAiComposeTones);
         if (tonesController != null) {
             tonesController.open = false;
@@ -629,7 +737,11 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         if (styleHint != null) {
             styleHint.hide();
         }
+        cancelRequest();
+        errored = false;
+        showLimit = false;
         tabs.selectTab(tab);
+        updateButton();
         request();
         adapter.update(true);
     }
@@ -775,6 +887,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
 
     public AIEditorAlert setText(TL_iv.RichMessage richMessage) {
         this.textRich = richMessage;
+        translationProvider = AutoSendTranslation.TELEGRAM_AI;
+        to_lang = AutoSendTranslation.resolveLanguage(translationProvider, to_lang);
         if (LanguageDetector.hasSupport()) {
             LanguageDetector.detectLanguage(format(textRich), lng -> {
                 from_lang = lng;
@@ -1158,7 +1272,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
                 after = to.substring(index + 2);
             }
             if (TextUtils.isEmpty(before)) lng = capitalFirst(lng);
-            items.add(TranslateAlert3.Header.Factory.of(5, before, lng + (translateToneTitle != null ? " (" + translateToneTitle + ")" : ""), after, this::onToLangMenu, emojify, this::toggleEmojify, null));
+            boolean customProvider = useCustomTranslationProvider();
+            items.add(TranslateAlert3.Header.Factory.of(5, before, lng + (!customProvider && translateToneTitle != null ? " (" + translateToneTitle + ")" : ""), after, this::onToLangMenu, !customProvider && emojify, customProvider ? null : this::toggleEmojify, null));
             items.add(isRich() ? previewItem(6, translatedTextLoading || translatedTextRich == null ? textRich : translatedTextRich, translatedTextLoading) : TranslateAlert3.Text.Factory.of(translatedTextLoading ? 7 : 6, translatedText, false, false, null, null, !translatedTextLoading ? this::copyResult : null));
         } else if (tab == TAB_STYLE) {
             items.add(UItem.asCustom(styleTabs));
@@ -1183,12 +1298,19 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             items.add(isRich() ? previewItem(6, fixedTextLoading || fixedTextRich == null ? textRich : fixedTextRich, fixedTextLoading) : TranslateAlert3.Text.Factory.of(fixedTextLoading ? 7 : 6, fixedText, false, false, null, null, !fixedTextLoading ? this::copyResult : null));
         }
         adapter.whiteSectionEnd();
-        if (hasAlways()) { // [AI-ALWAYS]
+        boolean showProvider = tab == TAB_TRANSLATE && !isRich();
+        if (showProvider || hasAlways()) {
             items.add(UItem.asShadow(21, null));
             adapter.whiteSectionStart();
-            items.add(UItem.asCustom(20, alwaysCell));
+            if (showProvider) {
+                items.add(UItem.asButton(19, getString(R.string.TranslationProvider), AutoSendTranslation.providerName(translationProvider)));
+            }
+            if (hasAlways()) { // [AI-ALWAYS]
+                items.add(UItem.asCustom(20, alwaysCell));
+            }
             adapter.whiteSectionEnd();
-            items.add(UItem.asShadow(22, ALWAYS_FOOTER));
+            CharSequence footer = hasAlways() ? (tab == TAB_TRANSLATE && useCustomTranslationProvider() ? getString(R.string.AutoTranslateFooter) : ALWAYS_FOOTER) : null;
+            items.add(UItem.asShadow(22, footer));
             return;
         }
         items.add(UItem.asShadow(null));
@@ -1241,6 +1363,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     private AiAlways.Setting currentAlways() {
         if (tabs == null) return null;
         final int tab = tabs.getSelectedTab();
+        if (tab == TAB_TRANSLATE && useCustomTranslationProvider()) return AutoSendTranslation.setting(translationProvider, to_lang);
         final TLRPC.TL_messages_composeMessageWithAI req = buildRequest(tab);
         if (!req.proofread && req.translate_to_lang == null && req.tone == null) return null;
         if (req.tone instanceof TL_aicompose.inputAiComposeToneSingleUse) return null; // a one-off prompt can't be kept for the chat
@@ -1427,6 +1550,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
                 styleTabs.selectTone(tone, false);
             }
         } else if (stored.tab == TAB_TRANSLATE && stored.lang != null) {
+            translationProvider = stored.provider;
             emojify = stored.emojify;
             to_lang = stored.lang;
             translateToneObj = findTone(stored.tone);
@@ -1524,8 +1648,14 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         emptyView.setText(getString(R.string.NoResult));
         emptyView.setVisibility(View.GONE);
         list.addView(emptyView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 96));
-        o.addView(langColumn, new LinearLayout.LayoutParams(dp(196), colH));
+        final boolean customProvider = useCustomTranslationProvider();
+        o.addView(langColumn, new LinearLayout.LayoutParams(dp(customProvider ? 220 : 196), colH));
         o.setOnDismiss(() -> AndroidUtilities.hideKeyboard(searchField));
+        if (customProvider) {
+            fillCustomLanguageMenu(o, scrollView, list, searchField, clearButton, emptyView);
+            o.show();
+            return;
+        }
         o.addSpaceGap(false);
         final Tabs toneTabs = new Tabs(getContext(), currentAccount, LinearLayout.VERTICAL, true, resourcesProvider);
         toneTabs.setPadding(dp(6), dp(6), dp(6), dp(6));
@@ -1700,6 +1830,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         final TLRPC.TL_messages_composeMessageWithAI req = new TLRPC.TL_messages_composeMessageWithAI();
         if (tab == TAB_TRANSLATE) {
             req.translate_to_lang = normalizeLanguage(to_lang);
+            if (useCustomTranslationProvider()) return req;
             req.tone = translateToneObj != null ? TL_aicompose.InputAiComposeTone.from(translateToneObj) : TL_aicompose.InputAiComposeTone.fromDefault(translateTone);
             req.emojify = emojify;
         } else if (tab == TAB_STYLE) {
@@ -1758,6 +1889,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             return;
         }
 
+        this.lastRequest[tab] = null;
         loading = true;
         errored = false;
         updateButton();
@@ -1786,7 +1918,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             fixedText = loadingText;
         }
 
-        requestId = ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
+        final Utilities.Callback2<TLRPC.TL_composedMessageWithAI, TLRPC.TL_error> done = (res, err) -> {
             requestId = -1;
 
             loading = false;
@@ -1837,7 +1969,12 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             }
 
             adapter.update(true);
-        });
+        };
+        if (tab == TAB_TRANSLATE && useCustomTranslationProvider()) {
+            requestCustomTranslation(done);
+        } else {
+            requestId = ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, done);
+        }
 
         adapter.update(true);
     }
@@ -1884,6 +2021,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             return;
         }
 
+        this.lastRequestRich[tab] = null;
         loading = true;
         errored = false;
         updateButton();
@@ -1951,6 +2089,10 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     }
 
     private void cancelRequest() {
+        if (translationTask != null) {
+            translationTask.cancel();
+            translationTask = null;
+        }
         if (requestId >= 0) {
             ConnectionsManager.getInstance(currentAccount).cancelRequest(requestId, true);
             requestId = -1;

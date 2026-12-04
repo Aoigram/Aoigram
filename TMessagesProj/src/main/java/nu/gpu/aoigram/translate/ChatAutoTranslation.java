@@ -34,18 +34,26 @@ public final class ChatAutoTranslation {
     }
 
     public static boolean hasTranslatableText(MessageObject message) {
-        String text = message.messageOwner.message;
-        if (text == null || text.isBlank() || message.getEmojiOnlyCount() > 0) {
+        if (message.getEmojiOnlyCount() > 0) {
+            return false;
+        }
+        return hasTranslatableText(message.messageOwner.message, message.messageOwner.entities);
+    }
+
+    static boolean hasTranslatableText(String text, ArrayList<TLRPC.MessageEntity> entities) {
+        if (text == null || text.isBlank()) {
             return false;
         }
         for (int i = 0; i < text.length(); i++) {
-            if (!Character.isWhitespace(text.charAt(i)) && !isUntranslatableEntity(message, i)) return true;
+            if (!Character.isWhitespace(text.charAt(i)) && !isUntranslatableEntity(entities, i)) {
+                return true;
+            }
         }
         return false;
     }
 
-    private static boolean isUntranslatableEntity(MessageObject message, int index) {
-        ArrayList<TLRPC.MessageEntity> entities = message.messageOwner.entities;
+    private static boolean isUntranslatableEntity(ArrayList<TLRPC.MessageEntity> entities, int index) {
+        if (entities == null) return false;
         for (int i = 0; i < entities.size(); i++) {
             TLRPC.MessageEntity entity = entities.get(i);
             if (index < entity.offset || index >= entity.offset + entity.length) continue;
@@ -57,7 +65,8 @@ public final class ChatAutoTranslation {
                     || entity instanceof TLRPC.TL_messageEntityCashtag
                     || entity instanceof TLRPC.TL_messageEntityHashtag
                     || entity instanceof TLRPC.TL_messageEntityBankCard
-                    || entity instanceof TLRPC.TL_messageEntityPhone) {
+                    || entity instanceof TLRPC.TL_messageEntityPhone
+                    || entity instanceof TLRPC.TL_messageEntityCustomEmoji) {
                 return true;
             }
         }
