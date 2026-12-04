@@ -6,6 +6,7 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
@@ -24,9 +25,11 @@ import androidx.core.widget.NestedScrollView;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DocumentObject;
 import org.telegram.messenger.FileLoader;
+import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.tgnet.TLRPC;
@@ -34,7 +37,50 @@ import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 
-public class UpdateAppAlertDialog extends BottomSheet {
+public class UpdateAppAlertDialog extends BottomSheet implements NotificationCenter.NotificationCenterDelegate {
+
+    private final String fileName;
+    private final ButtonWithCounterView doneButton;
+    private final NotificationCenter.ObserversGroup observers;
+    private boolean downloading;
+    private float downloadProgress;
+
+    private void updateButton(boolean animated) {
+        boolean downloaded = FileLoader.getInstance(accountNum).getPathToAttach(appUpdate.document, true).exists();
+        if (!downloaded && FileLoader.getInstance(accountNum).isLoadingFile(fileName)) {
+            Float progress = ImageLoader.getInstance().getFileProgress(fileName);
+            setDownloadProgress(progress != null ? progress : 0f);
+        } else {
+            downloading = false;
+            doneButton.setClickable(true);
+            doneButton.setText(LocaleController.getString(downloaded ? R.string.AppUpdateNow : R.string.AppUpdateDownloadNow), animated);
+        }
+    }
+
+    private void setDownloadProgress(float progress) {
+        downloading = true;
+        downloadProgress = progress;
+        doneButton.setClickable(false);
+        doneButton.setText(LocaleController.formatString(R.string.AppUpdateDownloading, (int) (progress * 100)), false);
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        if (!fileName.equals(args[0])) {
+            return;
+        }
+        if (id == NotificationCenter.fileLoadProgressChanged) {
+            setDownloadProgress((Long) args[1] / (float) (Long) args[2]);
+        } else {
+            updateButton(true);
+        }
+    }
+
+    @Override
+    public void dismiss() {
+        observers.removeAllObservers();
+        super.dismiss();
+    }
 
     private TLRPC.TL_help_appUpdate appUpdate;
     private int accountNum;
@@ -63,6 +109,7 @@ public class UpdateAppAlertDialog extends BottomSheet {
         super(context, false);
         appUpdate = update;
         accountNum = account;
+        fileName = FileLoader.getAttachFileName(update.document);
         setCanceledOnTouchOutside(false);
 
         setApplyTopPadding(false);
@@ -212,12 +259,37 @@ public class UpdateAppAlertDialog extends BottomSheet {
         shadow.setTag(1);
         container.addView(shadow, frameLayoutParams);
 
-        ButtonWithCounterView doneButton = new ButtonWithCounterView(context, null).setRound();
-        doneButton.setText(LocaleController.formatString("AppUpdateDownloadNow", R.string.AppUpdateDownloadNow), false);
+        Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        trackPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_dialogBackground), .4f));
+        doneButton = new ButtonWithCounterView(context, null) {
+            private final AnimatedFloat progress = new AnimatedFloat(this, 350, CubicBezierInterpolator.EASE_OUT_QUINT);
+
+            @Override
+            protected void onDraw(Canvas canvas) {
+                if (downloading) {
+                    AndroidUtilities.rectTmp.set(0, 0, getWidth(), getHeight());
+                    canvas.save();
+                    canvas.clipRect(getWidth() * progress.set(downloadProgress), 0, getWidth(), getHeight());
+                    canvas.drawRoundRect(AndroidUtilities.rectTmp, AndroidUtilities.dp(24), AndroidUtilities.dp(24), trackPaint);
+                    canvas.restore();
+                }
+                super.onDraw(canvas);
+            }
+        }.setRound();
         doneButton.setOnClickListener(v -> {
-            FileLoader.getInstance(accountNum).loadFile(appUpdate.document, "update", FileLoader.PRIORITY_NORMAL, 1);
-            dismiss();
+            if (FileLoader.getInstance(accountNum).getPathToAttach(appUpdate.document, true).exists()) {
+                AndroidUtilities.openForView(appUpdate.document, true, AndroidUtilities.findActivity(context));
+            } else {
+                FileLoader.getInstance(accountNum).loadFile(appUpdate.document, "update", FileLoader.PRIORITY_NORMAL, 1);
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateLoading);
+                updateButton(true);
+            }
         });
+        updateButton(false);
+        observers = NotificationCenter.getInstance(accountNum).createObserversGroup(this)
+                .add(NotificationCenter.fileLoaded)
+                .add(NotificationCenter.fileLoadFailed)
+                .add(NotificationCenter.fileLoadProgressChanged);
         container.addView(doneButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 20, 0, 20, 48 + 4 + 8));
 
         ButtonWithCounterView scheduleButton = new ButtonWithCounterView(context, false, null).setRound();

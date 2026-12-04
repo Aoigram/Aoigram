@@ -181,9 +181,9 @@ public class DebugSettingsActivity extends UniversalFragment {
         }
         if (BuildVars.DEBUG_PRIVATE_VERSION || ApplicationLoader.isStandaloneBuild() || ApplicationLoader.isBetaBuild()) {
             items.add(UItem.asButton(ID_CHECK_APP_UPDATE, getString(R.string.DebugMenuCheckAppUpdate)));
+            items.add(UItem.asButton(ID_CLEAN_APP_UPDATE, "Clean app update"));
         }
         if (BuildVars.DEBUG_PRIVATE_VERSION) {
-            items.add(UItem.asButton(ID_CLEAN_APP_UPDATE, "Clean app update"));
             items.add(UItem.asButton(ID_SHARE_DEVICE_INFO, "Share device info"));
             items.add(UItem.asButton(ID_PERFORMANCE_CLASS, "Force performance class"));
         }
@@ -334,6 +334,9 @@ public class DebugSettingsActivity extends UniversalFragment {
                 break;
             }
             case ID_CLEAN_APP_UPDATE:
+                if (SharedConfig.pendingAppUpdate != null) {
+                    getFileLoader().getPathToAttach(SharedConfig.pendingAppUpdate.document, true).delete();
+                }
                 SharedConfig.pendingAppUpdate = null;
                 SharedConfig.saveConfig();
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable);
