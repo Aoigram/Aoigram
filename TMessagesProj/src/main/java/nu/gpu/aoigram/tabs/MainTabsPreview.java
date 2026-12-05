@@ -96,8 +96,8 @@ public final class MainTabsPreview extends FrameLayout implements FactorAnimator
                 ? GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle)
                 : GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
         tabs = new GlassTabView[]{
-                chatsTab,
-                optionalTab,
+                news ? optionalTab : chatsTab,
+                news ? chatsTab : optionalTab,
                 controller.callsTabShown()
                         ? GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls)
                         : GlassTabView.createMainTab(context, resourcesProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings),
