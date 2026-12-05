@@ -131,6 +131,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         return mainTabsActivityController != null ? MainTabs.getInset() : 0;
     }
 
+    public void selectPage(int page, boolean animated) {
+        closeSearch();
+        if (animated) {
+            pager.scrollToPosition(page);
+        } else {
+            pager.setPosition(page);
+        }
+    }
+
     private GlassSourceColor saveInterestsBlurSource;
 
     @Override
