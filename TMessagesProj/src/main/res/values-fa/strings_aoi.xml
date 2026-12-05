@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">نشانم بده!</string>
     <string name="StickerSizePreviewReply">چقدر ناز! 🥰</string>
     <string name="StickerSizePreviewMeow">میو~</string>
+    <string name="RecentStickersMore">بیشتر</string>
     <string name="ShowOnlineStatus">نمایش وضعیت آنلاین</string>
     <string name="ShowOnlineStatusInfo">رنگ‌های زرد، نارنجی و قرمز به ترتیب نشان‌دهنده آخرین بازدید در ۱۵، ۳۰ و ۶۰ دقیقه گذشته هستند.</string>
     <string name="PullUpToSwitch">کشیدن به بالا برای جابه‌جایی</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">ترجمه (%1$s)</string>
     <string name="InputTranslateWithAI">ترجمه با هوش مصنوعی (%1$s)</string>
     <string name="InputTranslationDone">متن ترجمه شد</string>
+    <string name="AutoTranslateTurnOff">خاموش کردن ترجمه خودکار</string>
+    <string name="AutoTranslateOnHint">**ترجمه خودکار روشن است**\nبرای خاموش کردن، لمس کنید و نگه دارید.</string>
+    <string name="AutoTranslateOffHint">**ترجمه خودکار خاموش است**\nبرای روشن کردن، لمس کنید و نگه دارید.</string>
+    <string name="AutoTranslateFooter">هر پیامی که در این گفتگو ارسال می‌کنید با این تنظیمات ترجمه می‌شود.</string>
     <string name="CopyPhoto">کپی تصویر</string>
     <string name="PhotoCopied">تصویر در کلیپ‌بورد کپی شد</string>
     <string name="CopySticker">کپی استیکر</string>

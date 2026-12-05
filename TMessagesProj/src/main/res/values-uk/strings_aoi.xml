@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Покажи!</string>
     <string name="StickerSizePreviewReply">Яка милота! 🥰</string>
     <string name="StickerSizePreviewMeow">Мяу~</string>
+    <string name="RecentStickersMore">Ще</string>
     <string name="ShowOnlineStatus">Показувати статус у мережі</string>
     <string name="ShowOnlineStatusInfo">Жовтий, помаранчевий і червоний кольори означають перебування в мережі протягом останніх 15, 30 і 60 хвилин.</string>
     <string name="PullUpToSwitch">Потягнути вгору для переходу</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Перекласти (%1$s)</string>
     <string name="InputTranslateWithAI">ШІ-переклад (%1$s)</string>
     <string name="InputTranslationDone">Текст перекладено</string>
+    <string name="AutoTranslateTurnOff">Вимкнути автопереклад</string>
+    <string name="AutoTranslateOnHint">**Автопереклад УВІМКНЕНО**\nНатисніть і утримуйте, щоб вимкнути.</string>
+    <string name="AutoTranslateOffHint">**Автопереклад ВИМКНЕНО**\nНатисніть і утримуйте, щоб увімкнути.</string>
+    <string name="AutoTranslateFooter">Кожне повідомлення, яке ви надсилаєте в цьому чаті, буде перекладено з цими налаштуваннями.</string>
     <string name="CopyPhoto">Копіювати фото</string>
     <string name="PhotoCopied">Фото скопійовано до буфера обміну</string>
     <string name="CopySticker">Копіювати наліпку</string>

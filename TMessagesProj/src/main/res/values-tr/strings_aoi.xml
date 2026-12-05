@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Göster bana!</string>
     <string name="StickerSizePreviewReply">Çok tatlı! 🥰</string>
     <string name="StickerSizePreviewMeow">Miyav~</string>
+    <string name="RecentStickersMore">Daha</string>
     <string name="ShowOnlineStatus">Çevrimiçi durumunu göster</string>
     <string name="ShowOnlineStatusInfo">Sarı, turuncu ve kırmızı sırasıyla son 15, 30 ve 60 dakika içinde çevrimiçi olunduğunu gösterir.</string>
     <string name="PullUpToSwitch">Geçmek için yukarı çek</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Çevir (%1$s)</string>
     <string name="InputTranslateWithAI">YZ ile Çevir (%1$s)</string>
     <string name="InputTranslationDone">Metin çevrildi</string>
+    <string name="AutoTranslateTurnOff">Otomatik Çeviriyi Kapat</string>
+    <string name="AutoTranslateOnHint">**Otomatik Çeviri AÇIK**\nKapatmak için basılı tutun.</string>
+    <string name="AutoTranslateOffHint">**Otomatik Çeviri KAPALI**\nAçmak için basılı tutun.</string>
+    <string name="AutoTranslateFooter">Bu sohbette gönderdiğiniz her mesaj bu ayarlarla çevrilecek.</string>
     <string name="CopyPhoto">Fotoğrafı Kopyala</string>
     <string name="PhotoCopied">Fotoğraf panoya kopyalandı</string>
     <string name="CopySticker">Çıkartmayı Kopyala</string>

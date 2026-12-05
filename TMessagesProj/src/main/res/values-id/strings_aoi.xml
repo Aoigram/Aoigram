@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Lihat dong!</string>
     <string name="StickerSizePreviewReply">Lucu banget! 🥰</string>
     <string name="StickerSizePreviewMeow">Meong~</string>
+    <string name="RecentStickersMore">Lainnya</string>
     <string name="ShowOnlineStatus">Tampilkan status online</string>
     <string name="ShowOnlineStatusInfo">Kuning, oranye, dan merah berarti terakhir dilihat dalam 15, 30, dan 60 menit.</string>
     <string name="PullUpToSwitch">Tarik ke atas untuk beralih</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Terjemahkan (%1$s)</string>
     <string name="InputTranslateWithAI">Terjemahkan dengan AI (%1$s)</string>
     <string name="InputTranslationDone">Teks diterjemahkan</string>
+    <string name="AutoTranslateTurnOff">Matikan Terjemahan Otomatis</string>
+    <string name="AutoTranslateOnHint">**Terjemahan Otomatis AKTIF**\nKetuk dan tahan untuk mematikannya.</string>
+    <string name="AutoTranslateOffHint">**Terjemahan Otomatis NONAKTIF**\nKetuk dan tahan untuk mengaktifkannya.</string>
+    <string name="AutoTranslateFooter">Setiap pesan yang Anda kirim di obrolan ini akan diterjemahkan dengan pengaturan ini.</string>
     <string name="CopyPhoto">Salin Foto</string>
     <string name="PhotoCopied">Foto disalin ke papan klip</string>
     <string name="CopySticker">Salin Stiker</string>

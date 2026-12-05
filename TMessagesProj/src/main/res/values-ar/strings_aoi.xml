@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">أرني!</string>
     <string name="StickerSizePreviewReply">لطيف جدًا! 🥰</string>
     <string name="StickerSizePreviewMeow">مياو~</string>
+    <string name="RecentStickersMore">المزيد</string>
     <string name="ShowOnlineStatus">إظهار حالة الاتصال</string>
     <string name="ShowOnlineStatusInfo">يشير الأصفر والبرتقالي والأحمر إلى آخر ظهور خلال 15 و30 و60 دقيقة.</string>
     <string name="PullUpToSwitch">اسحب لأعلى للتبديل</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">ترجمة (%1$s)</string>
     <string name="InputTranslateWithAI">الترجمة بالذكاء الاصطناعي (%1$s)</string>
     <string name="InputTranslationDone">تمت ترجمة النص</string>
+    <string name="AutoTranslateTurnOff">إيقاف الترجمة التلقائية</string>
+    <string name="AutoTranslateOnHint">**الترجمة التلقائية مفعّلة**\nاضغط مطولًا لإيقافها.</string>
+    <string name="AutoTranslateOffHint">**الترجمة التلقائية متوقفة**\nاضغط مطولًا لتفعيلها.</string>
+    <string name="AutoTranslateFooter">ستُترجَم كل رسالة ترسلها في هذه الدردشة بهذه الإعدادات.</string>
     <string name="CopyPhoto">نسخ الصورة</string>
     <string name="PhotoCopied">تم نسخ الصورة إلى الحافظة</string>
     <string name="CopySticker">نسخ الملصق</string>

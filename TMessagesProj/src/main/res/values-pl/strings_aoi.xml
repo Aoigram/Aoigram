@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Pokaż mi!</string>
     <string name="StickerSizePreviewReply">Ale słodkie! 🥰</string>
     <string name="StickerSizePreviewMeow">Miau~</string>
+    <string name="RecentStickersMore">Więcej</string>
     <string name="ShowOnlineStatus">Pokaż status dostępności</string>
     <string name="ShowOnlineStatusInfo">Żółty, pomarańczowy i czerwony oznaczają ostatnią aktywność w ciągu 15, 30 i 60 minut.</string>
     <string name="PullUpToSwitch">Pociągnij w górę, aby przełączyć</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Przetłumacz (%1$s)</string>
     <string name="InputTranslateWithAI">Przetłumacz z AI (%1$s)</string>
     <string name="InputTranslationDone">Przetłumaczono tekst</string>
+    <string name="AutoTranslateTurnOff">Wyłącz automatyczne tłumaczenie</string>
+    <string name="AutoTranslateOnHint">**Automatyczne tłumaczenie WŁĄCZONE**\nPrzytrzymaj, aby wyłączyć.</string>
+    <string name="AutoTranslateOffHint">**Automatyczne tłumaczenie WYŁĄCZONE**\nPrzytrzymaj, aby włączyć.</string>
+    <string name="AutoTranslateFooter">Każda wiadomość wysłana przez Ciebie na tym czacie zostanie przetłumaczona z tymi ustawieniami.</string>
     <string name="CopyPhoto">Kopiuj zdjęcie</string>
     <string name="PhotoCopied">Zdjęcie skopiowane do schowka</string>
     <string name="CopySticker">Kopiuj naklejkę</string>

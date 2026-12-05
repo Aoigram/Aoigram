@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Montre-moi !</string>
     <string name="StickerSizePreviewReply">Trop mignon ! 🥰</string>
     <string name="StickerSizePreviewMeow">Miaou~</string>
+    <string name="RecentStickersMore">Plus</string>
     <string name="ShowOnlineStatus">Afficher le statut en ligne</string>
     <string name="ShowOnlineStatusInfo">Jaune, orange et rouge indiquent respectivement une dernière connexion il y a moins de 15, 30 et 60 minutes.</string>
     <string name="PullUpToSwitch">Tirer vers le haut pour changer</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Traduire (%1$s)</string>
     <string name="InputTranslateWithAI">Traduire avec l’IA (%1$s)</string>
     <string name="InputTranslationDone">Texte traduit</string>
+    <string name="AutoTranslateTurnOff">Désactiver la traduction automatique</string>
+    <string name="AutoTranslateOnHint">**Traduction automatique ACTIVÉE**\nAppuyez longuement pour la désactiver.</string>
+    <string name="AutoTranslateOffHint">**Traduction automatique DÉSACTIVÉE**\nAppuyez longuement pour l’activer.</string>
+    <string name="AutoTranslateFooter">Chaque message que vous envoyez dans cette discussion sera traduit avec ces paramètres.</string>
     <string name="CopyPhoto">Copier la photo</string>
     <string name="PhotoCopied">Photo copiée dans le presse-papiers</string>
     <string name="CopySticker">Copier le sticker</string>

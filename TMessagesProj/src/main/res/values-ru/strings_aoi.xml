@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Покажи!</string>
     <string name="StickerSizePreviewReply">Какая милота! 🥰</string>
     <string name="StickerSizePreviewMeow">Мяу~</string>
+    <string name="RecentStickersMore">Ещё</string>
     <string name="ShowOnlineStatus">Показывать статус в сети</string>
     <string name="ShowOnlineStatusInfo">Жёлтый, оранжевый и красный цвета означают вход в сеть в пределах 15, 30 и 60 минут.</string>
     <string name="PullUpToSwitch">Потянуть вверх для перехода</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Перевести (%1$s)</string>
     <string name="InputTranslateWithAI">ИИ-перевод (%1$s)</string>
     <string name="InputTranslationDone">Текст переведён</string>
+    <string name="AutoTranslateTurnOff">Выключить автоперевод</string>
+    <string name="AutoTranslateOnHint">**Автоперевод ВКЛЮЧЁН**\nНажмите и удерживайте, чтобы выключить.</string>
+    <string name="AutoTranslateOffHint">**Автоперевод ВЫКЛЮЧЕН**\nНажмите и удерживайте, чтобы включить.</string>
+    <string name="AutoTranslateFooter">Каждое сообщение, которое вы отправляете в этом чате, будет переведено с этими настройками.</string>
     <string name="CopyPhoto">Копировать фото</string>
     <string name="PhotoCopied">Фото скопировано в буфер обмена</string>
     <string name="CopySticker">Копировать стикер</string>

@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Me mostra!</string>
     <string name="StickerSizePreviewReply">Que fofo! 🥰</string>
     <string name="StickerSizePreviewMeow">Miau~</string>
+    <string name="RecentStickersMore">Mais</string>
     <string name="ShowOnlineStatus">Mostrar status online</string>
     <string name="ShowOnlineStatusInfo">Amarelo, laranja e vermelho significam visto por último há menos de 15, 30 e 60 minutos.</string>
     <string name="PullUpToSwitch">Puxar para cima para alternar</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Traduzir (%1$s)</string>
     <string name="InputTranslateWithAI">Traduzir com IA (%1$s)</string>
     <string name="InputTranslationDone">Texto traduzido</string>
+    <string name="AutoTranslateTurnOff">Desativar tradução automática</string>
+    <string name="AutoTranslateOnHint">**Tradução automática ATIVADA**\nToque e segure para desativar.</string>
+    <string name="AutoTranslateOffHint">**Tradução automática DESATIVADA**\nToque e segure para ativar.</string>
+    <string name="AutoTranslateFooter">Todas as mensagens que você enviar neste chat serão traduzidas com estas configurações.</string>
     <string name="CopyPhoto">Copiar foto</string>
     <string name="PhotoCopied">Foto copiada para a área de transferência</string>
     <string name="CopySticker">Copiar sticker</string>

@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">Cho xem với!</string>
     <string name="StickerSizePreviewReply">Dễ thương quá! 🥰</string>
     <string name="StickerSizePreviewMeow">Meo~</string>
+    <string name="RecentStickersMore">Thêm</string>
     <string name="ShowOnlineStatus">Hiển thị trạng thái trực tuyến</string>
     <string name="ShowOnlineStatusInfo">Màu vàng, cam và đỏ tương ứng với truy cập lần cuối trong vòng 15, 30 và 60 phút.</string>
     <string name="PullUpToSwitch">Kéo lên để chuyển</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">Dịch (%1$s)</string>
     <string name="InputTranslateWithAI">Dịch bằng AI (%1$s)</string>
     <string name="InputTranslationDone">Đã dịch văn bản</string>
+    <string name="AutoTranslateTurnOff">Tắt tự động dịch</string>
+    <string name="AutoTranslateOnHint">**Tự động dịch đang BẬT**\nNhấn giữ để tắt.</string>
+    <string name="AutoTranslateOffHint">**Tự động dịch đang TẮT**\nNhấn giữ để bật.</string>
+    <string name="AutoTranslateFooter">Mọi tin nhắn bạn gửi trong cuộc trò chuyện này sẽ được dịch theo các cài đặt này.</string>
     <string name="CopyPhoto">Sao chép ảnh</string>
     <string name="PhotoCopied">Đã sao chép ảnh vào bộ nhớ tạm</string>
     <string name="CopySticker">Sao chép nhãn dán</string>

@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">给我看看！</string>
     <string name="StickerSizePreviewReply">太可爱了！🥰</string>
     <string name="StickerSizePreviewMeow">喵~</string>
+    <string name="RecentStickersMore">更多</string>
     <string name="ShowOnlineStatus">显示在线状态</string>
     <string name="ShowOnlineStatusInfo">黄色、橙色和红色分别表示最后上线于 15、30 和 60 分钟内。</string>
     <string name="PullUpToSwitch">上拉切换</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">翻译 (%1$s)</string>
     <string name="InputTranslateWithAI">AI 翻译 (%1$s)</string>
     <string name="InputTranslationDone">文本已翻译</string>
+    <string name="AutoTranslateTurnOff">关闭自动翻译</string>
+    <string name="AutoTranslateOnHint">**自动翻译已开启**\n长按可关闭。</string>
+    <string name="AutoTranslateOffHint">**自动翻译已关闭**\n长按可开启。</string>
+    <string name="AutoTranslateFooter">你在此聊天中发送的每条消息都将按这些设置翻译。</string>
     <string name="CopyPhoto">复制图片</string>
     <string name="PhotoCopied">图片已复制到剪贴板</string>
     <string name="CopySticker">复制贴纸</string>

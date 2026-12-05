@@ -61,6 +61,7 @@
     <string name="StickerSizePreviewQuote">見せて！</string>
     <string name="StickerSizePreviewReply">かわいい！🥰</string>
     <string name="StickerSizePreviewMeow">にゃー〜</string>
+    <string name="RecentStickersMore">もっと</string>
     <string name="ShowOnlineStatus">オンライン状態を表示</string>
     <string name="ShowOnlineStatusInfo">黄色・オレンジ・赤はそれぞれ最終アクセスが 15分・30分・60分以内であることを表します。</string>
     <string name="PullUpToSwitch">上スワイプで切り替え</string>
@@ -290,6 +291,10 @@
     <string name="InputTranslate">翻訳 (%1$s)</string>
     <string name="InputTranslateWithAI">AI で翻訳 (%1$s)</string>
     <string name="InputTranslationDone">テキストを翻訳しました</string>
+    <string name="AutoTranslateTurnOff">自動翻訳をオフ</string>
+    <string name="AutoTranslateOnHint">**自動翻訳がオンです**\n長押しでオフにできます。</string>
+    <string name="AutoTranslateOffHint">**自動翻訳がオフです**\n長押しでオンにできます。</string>
+    <string name="AutoTranslateFooter">このチャットで送信するすべてのメッセージは、これらの設定で翻訳されます。</string>
     <string name="CopyPhoto">写真をコピー</string>
     <string name="PhotoCopied">写真をクリップボードにコピーしました</string>
     <string name="CopySticker">ステッカーをコピー</string>
