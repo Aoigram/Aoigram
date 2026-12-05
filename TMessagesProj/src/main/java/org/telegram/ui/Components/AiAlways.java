@@ -541,7 +541,8 @@ public class AiAlways {
                     final float x = -r + 2 * r * (ix + .5f) / n, y = -r + 2 * r * (iy + .5f) / n;
                     final float d = (float) Math.hypot(x, y);
                     float best = 0;
-                    for (float rad = maxR; rad >= minR - .01f; rad -= (maxR - minR) / 4f) {
+                    for (int k = 0; k <= 4; k++) {
+                        final float rad = maxR - (maxR - minR) * k / 4f;
                         if (d + rad > r - dp(2.5f)) continue; // keep off the rim
                         if (clear(region, x, y, rad + margin)) {
                             best = rad;
