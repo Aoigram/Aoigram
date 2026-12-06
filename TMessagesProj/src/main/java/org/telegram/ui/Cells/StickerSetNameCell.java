@@ -10,9 +10,11 @@ package org.telegram.ui.Cells;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.graphics.Rect;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
@@ -22,6 +24,8 @@ import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.TouchDelegate;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -79,6 +83,29 @@ public class StickerSetNameCell extends FrameLayout {
             editView.setAlpha(1f);
             editView.setTranslationX(0f);
         }
+    }
+
+    @SuppressLint("DrawAllocation")
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (editView.getVisibility() == View.VISIBLE) {
+            int parentLeft = ((View) editView.getParent()).getLeft();
+            setTouchDelegate(new TouchDelegate(new Rect(parentLeft + textView.getRight(), 0, parentLeft + editView.getRight() + dp(8), getHeight()), editView));
+        } else {
+            setTouchDelegate(null);
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        TouchDelegate delegate = getTouchDelegate();
+        return delegate != null && delegate.onTouchEvent(event) || super.onTouchEvent(event);
+    }
+
+    @Override
+    protected void dispatchSetPressed(boolean pressed) {
     }
 
     public int position;
