@@ -34,18 +34,14 @@ public final class ChatAutoTranslation {
     }
 
     public static boolean hasTranslatableText(MessageObject message) {
-        if (message.getEmojiOnlyCount() > 0) {
-            return false;
-        }
         return hasTranslatableText(message.messageOwner.message, message.messageOwner.entities);
     }
 
     static boolean hasTranslatableText(String text, ArrayList<TLRPC.MessageEntity> entities) {
-        if (text == null || text.isBlank()) {
-            return false;
-        }
-        for (int i = 0; i < text.length(); i++) {
-            if (!Character.isWhitespace(text.charAt(i)) && !isUntranslatableEntity(entities, i)) {
+        if (text == null) return false;
+        for (int i = 0, c; i < text.length(); i += Character.charCount(c)) {
+            c = text.codePointAt(i);
+            if (Character.isLetter(c) && c != 0x2139 && !isUntranslatableEntity(entities, i)) {
                 return true;
             }
         }

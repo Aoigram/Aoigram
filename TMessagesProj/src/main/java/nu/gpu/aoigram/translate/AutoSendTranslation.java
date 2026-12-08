@@ -5,7 +5,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 
-import org.telegram.messenger.Emoji;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
@@ -98,7 +97,7 @@ public final class AutoSendTranslation {
 
     public static boolean hasTranslatableText(int account, CharSequence text) {
         TLRPC.TL_textWithEntities source = extractText(account, text);
-        return !Emoji.fullyConsistsOfEmojis(source.text) && ChatAutoTranslation.hasTranslatableText(source.text, source.entities);
+        return ChatAutoTranslation.hasTranslatableText(source.text, source.entities);
     }
 
     public static void translate(TranslationTask task, int account, long dialogId, MessageObject reply, CharSequence text, int provider, String language, ResultCallback<TLRPC.TL_textWithEntities> callback) {
