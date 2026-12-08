@@ -158,7 +158,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private boolean openNewsSelector(View anchor) {
+        if (getContext() == null || getParentActivity() == null || !newsTabShown) return false;
         final ItemOptions o = ItemOptions.makeOptions(this, anchor);
+        o.add(R.drawable.news_customize, getString(R.string.NewsSettings), this::openNewsSettings);
+        o.addGap();
         o.add(R.drawable.msg_fave, getString(R.string.NewsForYou), () -> openNewsPage(0));
         o.add(R.drawable.msg_channel, getString(R.string.Added), () -> openNewsPage(1));
         o.setBlur(true);
@@ -602,6 +605,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         o.setScrimViewBackground(bg);
         o.show();
         return true;
+    }
+
+    /** [NEWS-SETTINGS] A long press on News opens its settings, through the feed when it is open (it follows a change). */
+    private void openNewsSettings() {
+        for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
+            final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
+            if (fragment instanceof NewsActivity) {
+                ((NewsActivity) fragment).openNewsSettings();
+                return;
+            }
+        }
+        presentFragment(new NewsSettingsActivity(null));
     }
 
     public boolean openCallsSelector(View anchor) {

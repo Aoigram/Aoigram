@@ -25,11 +25,6 @@ repositories {
     mavenCentral()
     gradlePluginPortal()
 }
-/*
-val checkEmojiKeyboard by tasks.registering(GenerateSchemeTask::class) {
-
-}
-*/
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     incremental = false
 }

@@ -6,13 +6,18 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stories;
 import org.telegram.ui.Components.TranslateAlert2;
 
 public final class TranslationSignature {
 
     public static String of(MessageObject message, TranslationOptions options) {
-        return options.signature() + ":" + Utilities.MD5(message.messageOwner.message + "\n" + message.messageOwner.edit_date);
+        return of(message.messageOwner, options);
+    }
+
+    public static String of(TLRPC.Message message, TranslationOptions options) {
+        return options.signature() + ":" + Utilities.MD5(message.message + "\n" + message.edit_date);
     }
 
     public static String of(TL_stories.StoryItem story, TranslationOptions options) {
