@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">تلگرام را روی گوشی خود باز کنید</string>
     <string name="QrLoginStep2">به **%1$s** > **%2$s** > **%3$s** بروید</string>
     <string name="QrLoginStep3">برای تأیید ورود، گوشی خود را به سمت این صفحه بگیرید</string>
+    <string name="HideChannel">پنهان کردن کانال</string>
+    <string name="ChannelHiddenInAdded">کانال **%1$s** از «افزوده‌شده‌ها» پنهان شد.</string>
+    <string name="ChannelUnhiddenInAdded">کانال **%1$s** دوباره در «افزوده‌شده‌ها» نمایش داده می‌شود.</string>
+    <string name="HiddenAddedChannels">پنهان‌شده از «افزوده‌شده‌ها»</string>
+    <string name="HiddenAddedChannelsInfo">کانال‌هایی که از «افزوده‌شده‌ها» پنهان کرده‌اید.</string>
 </resources>

@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">휴대폰에서 Telegram을 여세요</string>
     <string name="QrLoginStep2">**%1$s** > **%2$s** > **%3$s**(으)로 이동하세요</string>
     <string name="QrLoginStep3">휴대폰을 이 화면에 대고 로그인을 확인하세요</string>
+    <string name="HideChannel">채널 숨기기</string>
+    <string name="ChannelHiddenInAdded">**%1$s** 채널을 \"추가됨\"에서 숨겼습니다.</string>
+    <string name="ChannelUnhiddenInAdded">**%1$s** 채널이 \"추가됨\"에 다시 표시됩니다.</string>
+    <string name="HiddenAddedChannels">\"추가됨\"에서 숨김</string>
+    <string name="HiddenAddedChannelsInfo">\"추가됨\"에서 숨긴 채널입니다.</string>
 </resources>

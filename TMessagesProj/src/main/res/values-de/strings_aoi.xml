@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">Öffne Telegram auf deinem Handy</string>
     <string name="QrLoginStep2">Gehe zu **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">Richte dein Handy auf diesen Bildschirm, um die Anmeldung zu bestätigen</string>
+    <string name="HideChannel">Kanal ausblenden</string>
+    <string name="ChannelHiddenInAdded">Der Kanal **%1$s** wurde in „Hinzugefügt“ ausgeblendet.</string>
+    <string name="ChannelUnhiddenInAdded">Der Kanal **%1$s** erscheint wieder in „Hinzugefügt“.</string>
+    <string name="HiddenAddedChannels">In „Hinzugefügt“ ausgeblendet</string>
+    <string name="HiddenAddedChannelsInfo">Kanäle, die du in „Hinzugefügt“ ausgeblendet hast.</string>
 </resources>

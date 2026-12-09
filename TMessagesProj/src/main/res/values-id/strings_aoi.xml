@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">Buka Telegram di ponsel Anda</string>
     <string name="QrLoginStep2">Buka **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">Arahkan ponsel Anda ke layar ini untuk mengonfirmasi masuk</string>
+    <string name="HideChannel">Sembunyikan Kanal</string>
+    <string name="ChannelHiddenInAdded">Kanal **%1$s** disembunyikan dari \"Ditambahkan\".</string>
+    <string name="ChannelUnhiddenInAdded">Kanal **%1$s** akan muncul lagi di \"Ditambahkan\".</string>
+    <string name="HiddenAddedChannels">Disembunyikan dari \"Ditambahkan\"</string>
+    <string name="HiddenAddedChannelsInfo">Kanal yang Anda sembunyikan dari \"Ditambahkan\".</string>
 </resources>

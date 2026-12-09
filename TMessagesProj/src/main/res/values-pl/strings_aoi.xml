@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">Otwórz Telegram na telefonie</string>
     <string name="QrLoginStep2">Przejdź do **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">Skieruj telefon na ten ekran, aby potwierdzić logowanie</string>
+    <string name="HideChannel">Ukryj kanał</string>
+    <string name="ChannelHiddenInAdded">Kanał **%1$s** został ukryty w „Dodane”.</string>
+    <string name="ChannelUnhiddenInAdded">Kanał **%1$s** znów będzie widoczny w „Dodane”.</string>
+    <string name="HiddenAddedChannels">Ukryte w „Dodane”</string>
+    <string name="HiddenAddedChannelsInfo">Kanały ukryte przez Ciebie w „Dodane”.</string>
 </resources>

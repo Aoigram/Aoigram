@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">スマートフォンでTelegramを開きます</string>
     <string name="QrLoginStep2">**%1$s** > **%2$s** > **%3$s** に移動します</string>
     <string name="QrLoginStep3">スマートフォンをこの画面に向けてログインを確認します</string>
+    <string name="HideChannel">チャンネルを非表示</string>
+    <string name="ChannelHiddenInAdded">**%1$s** を「追加済」で非表示にしました。</string>
+    <string name="ChannelUnhiddenInAdded">**%1$s** は再び「追加済」に表示されます。</string>
+    <string name="HiddenAddedChannels">「追加済」で非表示</string>
+    <string name="HiddenAddedChannelsInfo">「追加済」で非表示にしたチャンネルです。</string>
 </resources>

@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">Mở Telegram trên điện thoại của bạn</string>
     <string name="QrLoginStep2">Đi tới **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">Hướng điện thoại vào màn hình này để xác nhận đăng nhập</string>
+    <string name="HideChannel">Ẩn kênh</string>
+    <string name="ChannelHiddenInAdded">Đã ẩn kênh **%1$s** khỏi \"Đã thêm\".</string>
+    <string name="ChannelUnhiddenInAdded">Kênh **%1$s** sẽ xuất hiện lại trong \"Đã thêm\".</string>
+    <string name="HiddenAddedChannels">Đã ẩn khỏi \"Đã thêm\"</string>
+    <string name="HiddenAddedChannelsInfo">Các kênh bạn đã ẩn khỏi \"Đã thêm\".</string>
 </resources>

@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">Abre Telegram en tu teléfono</string>
     <string name="QrLoginStep2">Ve a **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">Apunta tu teléfono a esta pantalla para confirmar el inicio de sesión</string>
+    <string name="HideChannel">Ocultar canal</string>
+    <string name="ChannelHiddenInAdded">El canal **%1$s** se ocultó en «Añadidos».</string>
+    <string name="ChannelUnhiddenInAdded">El canal **%1$s** volverá a aparecer en «Añadidos».</string>
+    <string name="HiddenAddedChannels">Ocultos en «Añadidos»</string>
+    <string name="HiddenAddedChannelsInfo">Canales que ocultaste en «Añadidos».</string>
 </resources>

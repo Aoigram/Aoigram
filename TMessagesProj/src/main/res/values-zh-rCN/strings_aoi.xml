@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">在手机上打开 Telegram</string>
     <string name="QrLoginStep2">前往 **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">将手机对准此屏幕以确认登录</string>
+    <string name="HideChannel">隐藏频道</string>
+    <string name="ChannelHiddenInAdded">已在“已添加”中隐藏 **%1$s**。</string>
+    <string name="ChannelUnhiddenInAdded">**%1$s** 将重新出现在“已添加”中。</string>
+    <string name="HiddenAddedChannels">“已添加”中隐藏的频道</string>
+    <string name="HiddenAddedChannelsInfo">你在“已添加”中隐藏的频道。</string>
 </resources>

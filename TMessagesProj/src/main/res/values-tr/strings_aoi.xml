@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">Telefonunuzda Telegram\'ı açın</string>
     <string name="QrLoginStep2">**%1$s** > **%2$s** > **%3$s** bölümüne gidin</string>
     <string name="QrLoginStep3">Girişi onaylamak için telefonunuzu bu ekrana doğrultun</string>
+    <string name="HideChannel">Kanalı gizle</string>
+    <string name="ChannelHiddenInAdded">**%1$s** kanalı «Eklenenler» bölümünde gizlendi.</string>
+    <string name="ChannelUnhiddenInAdded">**%1$s** kanalı yeniden «Eklenenler» bölümünde görünecek.</string>
+    <string name="HiddenAddedChannels">«Eklenenler» bölümünde gizlenenler</string>
+    <string name="HiddenAddedChannelsInfo">«Eklenenler» bölümünde gizlediğiniz kanallar.</string>
 </resources>

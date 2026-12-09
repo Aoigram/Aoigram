@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">Відкрийте Telegram на телефоні</string>
     <string name="QrLoginStep2">Перейдіть до **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">Наведіть телефон на цей екран, щоб підтвердити вхід</string>
+    <string name="HideChannel">Приховати канал</string>
+    <string name="ChannelHiddenInAdded">Канал **%1$s** приховано в розділі «Додані».</string>
+    <string name="ChannelUnhiddenInAdded">Канал **%1$s** знову показуватиметься в розділі «Додані».</string>
+    <string name="HiddenAddedChannels">Приховані в «Доданих»</string>
+    <string name="HiddenAddedChannelsInfo">Канали, які ви приховали в розділі «Додані».</string>
 </resources>

@@ -342,4 +342,9 @@
     <string name="QrLoginStep1">افتح تيليجرام على هاتفك</string>
     <string name="QrLoginStep2">انتقل إلى **%1$s** > **%2$s** > **%3$s**</string>
     <string name="QrLoginStep3">وجّه هاتفك نحو هذه الشاشة لتأكيد تسجيل الدخول</string>
+    <string name="HideChannel">إخفاء القناة</string>
+    <string name="ChannelHiddenInAdded">تم إخفاء القناة **%1$s** من «المضافة».</string>
+    <string name="ChannelUnhiddenInAdded">ستظهر القناة **%1$s** مجددًا في «المضافة».</string>
+    <string name="HiddenAddedChannels">المخفية من «المضافة»</string>
+    <string name="HiddenAddedChannelsInfo">القنوات التي أخفيتها من «المضافة».</string>
 </resources>
