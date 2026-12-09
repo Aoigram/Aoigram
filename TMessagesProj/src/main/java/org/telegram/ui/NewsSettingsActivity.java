@@ -31,6 +31,9 @@ import org.telegram.ui.Components.UniversalFragment;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import nu.gpu.aoigram.news.HiddenAddedChannels;
+import nu.gpu.aoigram.news.HiddenAddedChannelsActivity;
+
 /**
  * [NEWS-SETTINGS] News Settings: interests, Added's sources, For you's translation and hidden channels, all on the server.
  * The page edits NewsSettings (the server's settings, in memory) and shows them loading until the server sends
@@ -39,6 +42,7 @@ import java.util.HashSet;
  * "Settings saved" waits for all of them.
  */
 public class NewsSettingsActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
+    private static final int ID_HIDDEN_ADDED = 4;
 
     public interface Delegate {
         /** The page closed with a change: the feed shows it at once. */
@@ -331,6 +335,11 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
             items.add(UItem.asSettingsCell(ID_HIDDEN_PAGE, getString(R.string.NewsSettingsHidden), String.valueOf(hiddenCount)));
             items.add(UItem.asShadow(getString(R.string.NewsSettingsHiddenInfo)));
         }
+        int hiddenAdded = HiddenAddedChannels.get(currentAccount).size();
+        if (hiddenAdded > 0) {
+            items.add(UItem.asSettingsCell(ID_HIDDEN_ADDED, getString(R.string.HiddenAddedChannels), String.valueOf(hiddenAdded)));
+            items.add(UItem.asShadow(getString(R.string.HiddenAddedChannelsInfo)));
+        }
     }
 
     private View translateHeader() {
@@ -395,6 +404,10 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
                 changed = true;
                 pendingHiddenCount = count;
             }));
+            return;
+        }
+        if (id == ID_HIDDEN_ADDED) {
+            presentFragment(new HiddenAddedChannelsActivity(this::changed));
             return;
         }
         if (id == ID_ARCHIVE) {

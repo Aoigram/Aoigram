@@ -125,6 +125,7 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 
+import nu.gpu.aoigram.news.HiddenAddedChannels;
 import nu.gpu.aoigram.tabs.MainTabs;
 
 public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
@@ -145,6 +146,17 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         } else {
             pager.setPosition(page);
         }
+    }
+
+    private void hideAddedChannel(MessageObject message) {
+        long chatId = -message.getDialogId();
+        HiddenAddedChannels.hide(currentAccount, chatId);
+        update(feeds[1]);
+        CharSequence text = AndroidUtilities.replaceTags(LocaleController.formatString(R.string.ChannelHiddenInAdded, getMessagesController().getChat(chatId).title));
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.ic_ban, text, getString(R.string.Undo), () -> {
+            HiddenAddedChannels.unhide(currentAccount, chatId);
+            update(feeds[1]);
+        }).show();
     }
 
     private GlassSourceColor saveInterestsBlurSource;
@@ -325,6 +337,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             FeedState state = feeds[1];
             // An unloaded or refreshing feed will fetch these posts from the server.
             if (!state.loaded || state.loading && state.refreshing) return;
+            if (HiddenAddedChannels.get(currentAccount).contains(-dialogId)) return;
             ArrayList<MessageObject> messages = (ArrayList<MessageObject>) args[1];
             // Added's live updates preserve visible content: new posts go above what is on screen, under the pill.
             boolean hadItems = !state.items.isEmpty();
@@ -631,7 +644,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             FeedPromptCell.Prompt hint = feedShown && page != SEARCH ? pinchHintPrompt(page) : null;
             if (hint != null && pinchHintSlot < 0) pinchHintSlot = expandedMode ? 1 : 2;
             HashMap<Long, Boolean> excluded = page == 1 ? new HashMap<>() : null;
-            HashSet<Long> hiddenChannels = page == 0 ? new HashSet<>(NewsSettings.getHiddenChannels(currentAccount)) : null;
+            HashSet<Long> hiddenChannels = page == 0 ? new HashSet<>(NewsSettings.getHiddenChannels(currentAccount)) : page == 1 ? new HashSet<>(HiddenAddedChannels.get(currentAccount)) : null;
             // [NEWS-TRANSLATE] the question after For you's third post
             FeedPromptCell.Prompt translate = page == 0 && feedShown ? translatePrompt() : null;
             int shownPosts = 0;
@@ -686,6 +699,9 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             } else if (state.error) {
                 if (state.emptyView == null) state.emptyView = page == SEARCH ? createEmptySearchView(context) : createEmptyFeedView(context, state.caughtUpMessage);
                 items.add(UItem.asFullscreenCustom(state.emptyView, 0, true));
+            } else if (page == 1 && feedShown && !state.loading && state.loaded && !state.endReached && state.items.size() < FEED_CACHE_LIMIT && !hasPostRows(items)) {
+                items.add(UItem.asFlicker(-10, FlickerLoadingView.FEED_ITEM));
+                AndroidUtilities.runOnUIThread(() -> loadFeed(1, false));
             } else if (page == 1 && feedShown && !state.loading && state.loaded && !hasPostRows(items)) {
                 // [NEWS-SOURCES] every post is left out by the sources choice: Added's empty state
                 if (state.emptyView == null) state.emptyView = createEmptyFeedView(context, state.caughtUpMessage);
@@ -2103,9 +2119,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         }
         int posts = 0;
         FileLoader loader = getFileLoader();
+        ArrayList<Long> hidden = page == 1 ? HiddenAddedChannels.get(currentAccount) : new ArrayList<>();
         for (int i = from; i < state.items.size() && posts < PREFETCH_POSTS; i++) {
             Object object = state.items.get(i);
             if (!(object instanceof MessageObject)) continue;
+            if (hidden.contains(-((MessageObject) object).getDialogId())) continue;
             posts++;
             MessageObject message = (MessageObject) object;
             ArrayList<MessageObject> album = state.albums.get(message);
@@ -2221,6 +2239,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             options.add(R.drawable.msg_block2, dontTranslateText(skipLanguage), () -> dontTranslate(skipLanguage)).makeMultiline(false);
         }
         options.add(R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
+        if (!recommended) {
+            options.add(R.drawable.msg_archive_hide, getString(R.string.HideChannel), () -> {
+                options.leaveScrimInPlace();
+                hideAddedChannel(message);
+            });
+        }
         // It rests between the header and the tab bar, never under their pills.
         int[] location = new int[2];
         fragmentView.getLocationInWindow(location);
@@ -2847,7 +2871,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         if (skipLanguage != null) {
             previewItem(menu, !recommended, false, R.drawable.msg_block2, dontTranslateText(skipLanguage), () -> dontTranslate(skipLanguage)).setMultiline(false);
         }
-        previewItem(menu, !recommended && skipLanguage == null, true, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
+        previewItem(menu, !recommended && skipLanguage == null, recommended, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
+        if (!recommended) {
+            previewItem(menu, false, true, R.drawable.msg_archive_hide, getString(R.string.HideChannel), () -> hideAddedChannel(message));
+        }
         haptic();
         preparePreviewBlur();
         carryTranslation(page, message);
@@ -4283,11 +4310,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                     updateNewPostsPill(1, true);
                 } else {
                     int insertIndex = 0;
+                    int hiddenRows = 0;
+                    ArrayList<Long> hidden = HiddenAddedChannels.get(currentAccount);
                     ArrayList<String> newKeys = new ArrayList<>();
                     for (TLRPC.Message message : feed.messages) {
                         int before = state.items.size();
                         if (addMessage(state, message, insertIndex)) {
                             if (state.items.size() > before) insertIndex++;
+                            if (state.items.size() > before && hidden.contains(-MessageObject.getDialogId(message))) hiddenRows++;
                             newKeys.add(readKey(message));
                         }
                     }
@@ -4300,7 +4330,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                         if (state.list != null) {
                             state.list.adapter.update(false);
                             if (hadItems && anchorPos >= 0) {
-                                state.list.layoutManager.scrollToPositionWithOffset(anchorPos + insertIndex, anchorTop);
+                                state.list.layoutManager.scrollToPositionWithOffset(anchorPos + insertIndex - hiddenRows, anchorTop);
                             }
                             state.list.post(() -> {
                                 updateSearchField();

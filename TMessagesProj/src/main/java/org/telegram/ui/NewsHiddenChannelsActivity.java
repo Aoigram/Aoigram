@@ -8,6 +8,7 @@ import android.view.View;
 import android.text.TextUtils;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
@@ -315,7 +316,7 @@ public class NewsHiddenChannelsActivity extends UniversalFragment {
             TLRPC.Chat chat = org.telegram.messenger.MessagesController.getInstance(UserConfig_currentAccount(listView)).getChat(chatId);
             CharSequence status = chat != null && chat.participants_count > 0
                 ? LocaleController.formatPluralStringComma("Subscribers", chat.participants_count)
-                : getString(R.string.ChannelPublic);
+                : getString(ChatObject.isPublic(chat) ? R.string.ChannelPublic : R.string.ChannelPrivate);
             cell.setData(chat, chat != null ? chat.title : "", status, divider);
         }
 

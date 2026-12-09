@@ -344,4 +344,9 @@
     <string name="QrLoginStep1">Open Telegram on your phone</string>
     <string name="QrLoginStep2">Go to **%1$s** &gt; **%2$s** &gt; **%3$s**</string>
     <string name="QrLoginStep3">Point your phone at this screen to confirm login</string>
+    <string name="HideChannel">Hide Channel</string>
+    <string name="ChannelHiddenInAdded">**%1$s** was hidden from Added.</string>
+    <string name="ChannelUnhiddenInAdded">**%1$s** will appear in Added again.</string>
+    <string name="HiddenAddedChannels">Hidden from Added</string>
+    <string name="HiddenAddedChannelsInfo">Channels you hid from Added.</string>
 </resources>
