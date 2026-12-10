@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
+import nu.gpu.aoigram.translate.FeedTranslation;
+
 /** [NEWS-TRANSLATE] Language menu with a pinned search: single choice (the target) or multiple (Don't translate). */
 public class NewsLanguageMenu {
 
@@ -233,13 +235,13 @@ public class NewsLanguageMenu {
             list.removeAllViews();
             final String q = search.getText().toString().trim().toLowerCase();
             final HashSet<String> shownTop = new HashSet<>();
-            final ArrayList<TranslateController.Language> all = TranslateController.getLanguages();
+            final ArrayList<TranslateController.Language> all = multi ? TranslateController.getLanguages() : FeedTranslation.languages();
             if (q.isEmpty()) {
                 // the current and checked ones, the suggested languages, a gap, then every language
                 ArrayList<String> top = new ArrayList<>();
                 if (current != null) top.add(current);
                 if (multi) for (TranslateController.Language l : all) if (checked.contains(l.code) && !top.contains(l.code)) top.add(l.code);
-                for (TranslateController.Language l : TranslateController.getSuggestedLanguages(null)) {
+                for (TranslateController.Language l : multi ? TranslateController.getSuggestedLanguages(null) : FeedTranslation.suggestedLanguages()) {
                     if (l.code != null && !top.contains(l.code)) top.add(l.code);
                 }
                 for (String code : top) {

@@ -12,6 +12,7 @@ import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_feed;
@@ -25,6 +26,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import nu.gpu.aoigram.translate.FeedTranslation;
+import nu.gpu.aoigram.translate.TranslationLanguages;
+import nu.gpu.aoigram.translate.TranslationOptions;
+import nu.gpu.aoigram.translate.TranslationSignature;
+import nu.gpu.aoigram.translate.TranslationTask;
+
 /**
  * [NEWS-TRANSLATE] For you's translation (FeedSettings.for_you_translate_to_lang; Premium only), on demand: only posts
  * on screen are translated (check), as a chat does. A post's language is detected on the device (LanguageDetector);
@@ -34,6 +41,13 @@ import java.util.Map;
  * edit and target language. Added is never translated.
  */
 public class NewsTranslator {
+    public void retryFailed() {
+        if (TranslationOptions.defaultProvider() == TranslationOptions.TELEGRAM) return;
+        untranslatable.clear();
+        stopped = false;
+        FeedTranslation.resetErrors();
+    }
+
     public static final int STATE_NONE = 0, STATE_TRANSLATING = 1, STATE_TRANSLATED = 2, STATE_ORIGINAL = 3;
     /** a detected language that no detector could name: translated anyway, shown without its name */
     public static final String UNKNOWN = "?";
@@ -63,7 +77,7 @@ public class NewsTranslator {
         final ArrayList<TLRPC.Message> posts;
         final String[] keys;
         final HashSet<String> live = new HashSet<>();
-        int requestId;
+        final TranslationTask task = new TranslationTask();
         boolean cancelled;
 
         Batch(ArrayList<TLRPC.Message> posts, String to) {
@@ -88,14 +102,14 @@ public class NewsTranslator {
     /** Whether For you is translated now: turned on, and the user has Premium. */
     public static boolean isActive(int account) {
         // nothing is assumed before the server's settings arrive
-        return NewsSettings.isTranslateEnabled(account) && UserConfig.getInstance(account).isPremium();
+        return NewsSettings.isTranslateEnabled(account) && FeedTranslation.available(account);
     }
 
     /** The language posts are translated into: the one picked in News Settings, else the app's. */
     public static String target(int account) {
         String picked = NewsSettings.getTranslateTarget(account);
         if (!TextUtils.isEmpty(picked)) return normalize(picked);
-        String lang = TranslateController.currentLanguage();
+        String lang = TranslationOptions.defaultProvider() == TranslationOptions.TELEGRAM ? TranslateController.currentLanguage() : TranslationOptions.defaultLanguage();
         return lang == null ? "en" : normalize(lang);
     }
 
@@ -104,7 +118,7 @@ public class NewsTranslator {
     }
 
     private static String cacheKey(TLRPC.Message m, String to) {
-        return key(m) + "_" + m.edit_date + ">" + to;
+        return key(m) + "_" + m.edit_date + ">" + TranslationOptions.defaults(to).signature();
     }
 
     static String normalize(String lang) {
@@ -123,7 +137,7 @@ public class NewsTranslator {
 
     public int state(TLRPC.Message m) {
         if (!hasText(m) || !isActive(account)) return STATE_NONE;
-        final String to = target(account), k = key(m);
+        final String to = FeedTranslation.targetLanguage(account), k = key(m);
         final boolean translated = hasTranslation(m, to); // (a cached one also names the language)
         // a language put on Don't translate leaves its posts as they are, a translation already made included
         if (isSkipped(languages.get(k))) return STATE_NONE;
@@ -150,11 +164,13 @@ public class NewsTranslator {
     }
 
     private boolean hasTranslation(TLRPC.Message m, String to) {
-        if (m.translatedText != null && to.equals(m.translatedToLanguage) && !TextUtils.isEmpty(m.translatedText.text)) return true;
+        final TranslationOptions options = TranslationOptions.defaults(to);
+        if (m.translatedText != null && to.equals(m.translatedToLanguage) && TranslationSignature.of(m, options).equals(m.aoiTranslationSignature) && !TextUtils.isEmpty(m.translatedText.text)) return true;
         Translation cached = Cache.get(account).get(cacheKey(m, to));
         if (cached == null) return false;
         m.translatedText = cached.text;
         m.translatedToLanguage = to;
+        m.aoiTranslationSignature = TranslationSignature.of(m, options);
         if (!TextUtils.isEmpty(cached.from) && languages.get(key(m)) == null) languages.put(key(m), cached.from);
         return true;
     }
@@ -166,7 +182,9 @@ public class NewsTranslator {
     }
 
     private boolean wanted(String lang, String to) {
-        if (lang == null || lang.isEmpty() || "und".equals(lang) || lang.equals(to)) return false;
+        final int provider = TranslationOptions.defaultProvider();
+        if (lang == null || lang.isEmpty() || "und".equals(lang)
+            || normalize(TranslationLanguages.map(provider, lang)).equals(normalize(TranslationLanguages.map(provider, to)))) return false;
         java.util.HashSet<String> skip = NewsSettings.getSkippedLanguages(account);
         return skip == null || !skip.contains(lang);
     }
@@ -177,7 +195,7 @@ public class NewsTranslator {
     public void check(TLRPC.Message m) {
         if (!hasText(m) || !isActive(account) || stopped) return;
         Cache.get(account).load(() -> detect(m, () -> {
-            final String to = target(account);
+            final String to = FeedTranslation.targetLanguage(account);
             if (hasTranslation(m, to)) {
                 onChanged.run(m);
                 return;
@@ -207,7 +225,7 @@ public class NewsTranslator {
         final String k = key(m);
         if (languages.containsKey(k) || detecting.containsKey(k)) return;
         Cache.get(account).load(() -> {
-            if (hasTranslation(m, target(account))) {
+            if (hasTranslation(m, FeedTranslation.targetLanguage(account))) {
                 onChanged.run(m);
                 return;
             }
@@ -286,19 +304,19 @@ public class NewsTranslator {
     private void flush() {
         flush = null;
         queuedChars = 0;
-        final String to = target(account);
+        final String to = FeedTranslation.targetLanguage(account);
         ArrayList<TLRPC.Message> posts = new ArrayList<>(queue);
         queue.clear();
-        for (ArrayList<TLRPC.Message> batch : batches(posts)) send(batch, to);
+        for (ArrayList<TLRPC.Message> batch : batches(posts, TranslationOptions.defaultProvider() == TranslationOptions.TELEGRAM ? BATCH : 1)) send(batch, to);
     }
 
-    private static ArrayList<ArrayList<TLRPC.Message>> batches(List<TLRPC.Message> posts) {
+    private static ArrayList<ArrayList<TLRPC.Message>> batches(List<TLRPC.Message> posts, int size) {
         ArrayList<ArrayList<TLRPC.Message>> result = new ArrayList<>();
         ArrayList<TLRPC.Message> batch = new ArrayList<>();
         int chars = 0;
         for (TLRPC.Message m : posts) {
             int length = m.message == null ? 0 : m.message.length();
-            if (!batch.isEmpty() && (batch.size() >= BATCH || chars + length > BATCH_CHARS)) {
+            if (!batch.isEmpty() && (batch.size() >= size || chars + length > BATCH_CHARS)) {
                 result.add(batch);
                 batch = new ArrayList<>();
                 chars = 0;
@@ -322,7 +340,8 @@ public class NewsTranslator {
         }
         req.to_lang = to;
         sending.add(batch);
-        batch.requestId = ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+        final TranslationOptions options = TranslationOptions.defaults(to);
+        final RequestDelegate onResponse = (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             sending.remove(batch);
             if (batch.cancelled) return;
             ArrayList<TLRPC.TL_textWithEntities> result = response instanceof TLRPC.TL_messages_translateResult ? ((TLRPC.TL_messages_translateResult) response).result : null;
@@ -340,15 +359,21 @@ public class NewsTranslator {
                 TLRPC.TL_textWithEntities text = result != null && i < result.size() ? result.get(i) : null;
                 if (text == null || TextUtils.isEmpty(text.text) || TextUtils.equals(text.text, m.message)) {
                     // no translation, or the request failed: remembered, not asked again; the post shows as it is
-                    untranslatable.add(ck);
+                    if (isActive(account)) untranslatable.add(ck);
                 } else {
                     m.translatedText = text;
                     m.translatedToLanguage = to;
+                    m.aoiTranslationSignature = TranslationSignature.of(m, options);
                     Cache.get(account).put(ck, languages.get(key(m)), text);
                 }
                 onChanged.run(m);
             }
-        }));
+        });
+        if (TranslationOptions.defaultProvider() == TranslationOptions.TELEGRAM) {
+            batch.task.addTelegram(account, ConnectionsManager.getInstance(account).sendRequest(req, onResponse));
+        } else {
+            FeedTranslation.translate(batch.task, account, posts.get(0), to, onResponse);
+        }
     }
 
     /**
@@ -356,7 +381,7 @@ public class NewsTranslator {
      * requested translations are dropped, and a request none of whose posts is left is cancelled.
      */
     public void retain(java.util.Set<String> present) {
-        final String to = target(account);
+        final String to = FeedTranslation.targetLanguage(account);
         for (int i = queue.size() - 1; i >= 0; i--) {
             TLRPC.Message m = queue.get(i);
             if (present.contains(key(m))) continue;
@@ -383,7 +408,7 @@ public class NewsTranslator {
                 // every post of it is gone: the request itself goes
                 batch.cancelled = true;
                 sending.remove(b);
-                ConnectionsManager.getInstance(account).cancelRequest(batch.requestId, true);
+                batch.task.cancel();
             }
         }
     }

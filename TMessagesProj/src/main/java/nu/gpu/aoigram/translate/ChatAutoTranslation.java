@@ -117,14 +117,18 @@ public final class ChatAutoTranslation {
         }
     }
 
-    private static String unavailable(TranslationOptions options, String language) {
+    static String unavailable(TranslationOptions options, String language) {
         if (!TranslationLanguages.supports(options.provider(), language)) return getString(R.string.TranslationUnsupportedLanguage);
         if (options.provider() == TranslationOptions.LLM && !options.llm().isConfigured()) return getString(R.string.LlmConfigurationRequired);
         return null;
     }
 
+    static boolean isFatal(int code) {
+        return code == 401 || code == 402 || code == 404;
+    }
+
     private int classify(long dialog, int code) {
-        if (code == 401 || code == 402 || code == 404) return FATAL_ERROR;
+        if (isFatal(code)) return FATAL_ERROR;
         return notified.computeIfAbsent(dialog, key -> new HashSet<>()).add(code) ? NOTIFY_ERROR : 0;
     }
 

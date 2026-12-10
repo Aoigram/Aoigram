@@ -23,6 +23,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import nu.gpu.aoigram.translate.TranslationOptions;
+
 /**
  * [NEWS-SETTINGS] News's settings are the server's (FeedSettings, layer 237). The device keeps only a cache of them,
  * shown until the server answers: every answer (feed.getSettings, feed.getFeed, the setters, updateForYouSettings)
@@ -109,10 +111,11 @@ public class NewsSettings {
             AndroidUtilities.runOnUIThread(() -> apply(account, settings));
             return;
         }
+        boolean telegram = TranslationOptions.defaultProvider() == TranslationOptions.TELEGRAM;
         // a choice made on another device answers the cards' questions
         if (settings.exclude_archive) NewsHints.setArchiveAnswered(account);
         if (!settings.filter_ids.isEmpty()) NewsHints.setFoldersAnswered(account);
-        if (!TextUtils.isEmpty(settings.for_you_translate_to_lang)) NewsHints.setTranslateAnswered(account);
+        if (telegram && !TextUtils.isEmpty(settings.for_you_translate_to_lang)) NewsHints.setTranslateAnswered(account);
         NewsSettings s = get(account);
         boolean include = !settings.exclude_archive;
         HashSet<Integer> filter = new HashSet<>(settings.filter_ids);
@@ -120,16 +123,18 @@ public class NewsSettings {
         boolean enabled = !TextUtils.isEmpty(to);
         HashSet<String> skip = settings.for_you_do_not_translate_langs == null ? null : new HashSet<>(settings.for_you_do_not_translate_langs);
         boolean changed = include != s.includeArchive || !filter.equals(s.folders) || settings.open_added != s.openAdded
-            || enabled != s.translateEnabled || enabled && !to.equals(s.translateTarget)
-            || (skip == null ? s.skipped != null : !skip.equals(s.skipped));
+            || telegram && (enabled != s.translateEnabled || enabled && !to.equals(s.translateTarget)
+            || (skip == null ? s.skipped != null : !skip.equals(s.skipped)));
         if (!changed) return;
         s.includeArchive = include;
         s.folders.clear();
         s.folders.addAll(filter);
         s.openAdded = settings.open_added;
-        s.translateEnabled = enabled;
-        if (enabled) s.translateTarget = to;
-        s.skipped = skip;
+        if (telegram) {
+            s.translateEnabled = enabled;
+            if (enabled) s.translateTarget = to;
+            s.skipped = skip;
+        }
         s.write(account);
         NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.newsSettingsUpdated);
     }
@@ -167,6 +172,10 @@ public class NewsSettings {
 
     /** Saves For you's translation as cached: the target while it is on, and the Don't translate list. */
     public static void saveForYou(int account, Utilities.Callback<Boolean> done) {
+        if (TranslationOptions.defaultProvider() != TranslationOptions.TELEGRAM) {
+            if (done != null) done.run(true);
+            return;
+        }
         NewsSettings s = get(account);
         TL_feed.TL_feed_setForYouSettings req = new TL_feed.TL_feed_setForYouSettings();
         if (s.translateEnabled) req.translate_to_lang = NewsTranslator.target(account);

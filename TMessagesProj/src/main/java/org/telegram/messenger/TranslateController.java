@@ -266,6 +266,7 @@ public class TranslateController extends BaseController {
     // MARK: [NEWS-TRANSLATE] a post opened from News translated
 
     private static class NewsTranslation {
+        String signature;
         int editDate;
         String from, to;
         TLRPC.TL_textWithEntities text;
@@ -295,11 +296,12 @@ public class TranslateController extends BaseController {
         t.from = from;
         t.to = to;
         t.text = m.translatedText;
+        t.signature = m.aoiTranslationSignature;
         synchronized (newsTranslations) {
             newsTranslations.put(dialogId + "_" + m.id, t);
         }
         android.util.Log.d("NEWSTR", "premium=" + getUserConfig().isPremium() + " chatTr=" + isChatTranslateEnabled() + " avail=" + isFeatureAvailable(dialogId) + " hasSetting=" + translatingDialogs.indexOfKey(dialogId) + " hidden=" + isTranslateDialogHidden(dialogId) + " restricted=" + isLanguageRestricted(from) + " chatTo=" + getDialogTranslateTo(dialogId));
-        if (!getUserConfig().isPremium() || !isChatTranslateEnabled() || !isFeatureAvailable(dialogId)) return;
+        if (!isFeatureAvailable()) return;
         if (translatingDialogs.indexOfKey(dialogId) >= 0 || isTranslateDialogHidden(dialogId) || isLanguageRestricted(from)) return;
         synchronized (this) {
             translatableDialogs.add(dialogId);
@@ -326,7 +328,7 @@ public class TranslateController extends BaseController {
      * translated into the same language, kept with the message; whether it took it. Any thread.
      */
     public boolean applyNewsTranslation(TLRPC.Message m) {
-        if (m == null || m.id <= 0 || TranslationOptions.defaultProvider() != TranslationOptions.TELEGRAM) return false;
+        if (m == null || m.id <= 0) return false;
         final NewsTranslation t;
         synchronized (newsTranslations) {
             if (newsTranslations.isEmpty()) return false;
@@ -337,6 +339,7 @@ public class TranslateController extends BaseController {
         // only into the language the chat is translated into
         if (!t.to.equals(getDialogTranslateTo(MessageObject.getDialogId(m)))) return false;
         final String aoiSignature = TranslationSignature.of(m, TranslationOptions.defaults(t.to));
+        if (!aoiSignature.equals(t.signature)) return false;
         if (m.translatedText != null && t.to.equals(m.translatedToLanguage) && TextUtils.equals(m.aoiTranslationSignature, aoiSignature)) return false;
         m.translatedText = t.text;
         m.translatedToLanguage = t.to;

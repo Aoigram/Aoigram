@@ -127,6 +127,7 @@ import java.util.List;
 
 import nu.gpu.aoigram.news.HiddenAddedChannels;
 import nu.gpu.aoigram.tabs.MainTabs;
+import nu.gpu.aoigram.translate.FeedTranslation;
 
 public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
     private MainTabsActivityController mainTabsActivityController;
@@ -510,6 +511,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                     feeds[viewType].pulled = true;
                     loadFeed(viewType, true);
                     if (viewType == 0) loadCategories();
+                    if (viewType == 0) translator.retryFailed();
                 }) {
                     @Override public boolean onInterceptTouchEvent(MotionEvent event) {
                         return !isFullPageLoading(viewType) && super.onInterceptTouchEvent(event);
@@ -1653,10 +1655,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
     private FeedPromptCell.Prompt translatePrompt() {
         if (NewsHints.isTranslateAnswered(currentAccount) && !translateFolding) return null;
         // [NEWS-TRANSLATE] translation is Premium's
-        if (!translateFolding && !getUserConfig().isPremium()) return null;
+        if (!translateFolding && !FeedTranslation.available(currentAccount)) return null;
         FeedPromptCell.Prompt prompt = new FeedPromptCell.Prompt("news_translate", translateStep == 0 ? "ask" : "languages");
         if (translateStep == 0) {
-            String target = NewsTranslator.target(currentAccount);
+            String target = FeedTranslation.targetLanguage(currentAccount);
             String language = org.telegram.ui.Components.TranslateAlert2.appLanguageNameCapital(target);
             prompt.title = LocaleController.formatString(R.string.NewsTranslatePrompt, language == null ? target : language);
             prompt.buttons.add(new FeedPromptCell.ButtonSpec(getString(R.string.NewsTranslateYes), true, true, () -> {
@@ -2029,7 +2031,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         if (page != 0 || message == null || translator.state(message.messageOwner) != NewsTranslator.STATE_TRANSLATED) return;
         final String from = translator.sourceLanguage(message.messageOwner);
         if (from == null || NewsTranslator.UNKNOWN.equals(from)) return;
-        getMessagesController().getTranslateController().openedNewsTranslation(message, from, NewsTranslator.target(currentAccount));
+        getMessagesController().getTranslateController().openedNewsTranslation(message, from, FeedTranslation.targetLanguage(currentAccount));
     }
 
     /**

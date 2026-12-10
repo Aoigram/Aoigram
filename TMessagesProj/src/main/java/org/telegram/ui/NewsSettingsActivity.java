@@ -33,6 +33,7 @@ import java.util.HashSet;
 
 import nu.gpu.aoigram.news.HiddenAddedChannels;
 import nu.gpu.aoigram.news.HiddenAddedChannelsActivity;
+import nu.gpu.aoigram.translate.FeedTranslation;
 
 /**
  * [NEWS-SETTINGS] News Settings: interests, Added's sources, For you's translation and hidden channels, all on the server.
@@ -275,7 +276,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
         }
 
         // [NEWS-TRANSLATE] translating For you is Premium's: without it the island isn't shown
-        final boolean premium = getUserConfig().isPremium();
+        final boolean premium = FeedTranslation.available(currentAccount);
         boolean translate = premium && NewsSettings.isTranslateEnabled(currentAccount);
         if (premium) {
             // the island's header with the translate sheet's language selector
@@ -358,7 +359,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
             translateHeader.setPadding(AndroidUtilities.dp(20), AndroidUtilities.dp(15), AndroidUtilities.dp(21), AndroidUtilities.dp(4));
             translateHeader.setLayoutParams(new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        String target = NewsTranslator.target(currentAccount);
+        String target = FeedTranslation.targetLanguage(currentAccount);
         String name = TranslateAlert2.appLanguageNameCapital(target);
         translateHeader.set(getString(R.string.NewsSettingsTranslateTo) + " ", name == null ? target : name, null,
             v -> showTargetLanguages(translateHeader.layout2), false, null, null);
@@ -368,7 +369,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
 
     /** The target language menu, under the language selector lifted over the dim; a pick sets News's target. */
     private void showTargetLanguages(View anchor) {
-        NewsLanguageMenu.showSingle(this, translateHeader != null ? translateHeader.layout2 : anchor, NewsTranslator.target(currentAccount), this::setTarget);
+        NewsLanguageMenu.showSingle(this, translateHeader != null ? translateHeader.layout2 : anchor, FeedTranslation.targetLanguage(currentAccount), this::setTarget);
     }
 
     private void setTarget(String code) {
