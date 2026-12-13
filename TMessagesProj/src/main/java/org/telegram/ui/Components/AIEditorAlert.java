@@ -197,8 +197,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
                 int shown = 0;
                 for (int i = 0; i < allLanguages.size(); ++i) {
                     TranslationLanguages.Language lng = allLanguages.get(i);
-                    String hay = (lng.name() + " " + lng.nativeName()).toLowerCase(Locale.ROOT);
-                    boolean match = !searching || hay.contains(q) || lng.code().toLowerCase(Locale.ROOT).startsWith(q);
+                    boolean match = !searching || lng.matches(q);
                     list.getChildAt(allStart + i).setVisibility(match ? View.VISIBLE : View.GONE);
                     if (match) shown++;
                 }

@@ -435,6 +435,12 @@ public class ChatActivity extends BaseFragment implements
     private boolean aoiForwardNoQuote;
     private ActionBarMenuItem.Item aoiMoreItem;
 
+    private void aoiRequestScrimPopupIme() {
+        if (scrimPopupWindow == null) return;
+        scrimPopupWindow.setInputMethodMode(ActionBarPopupWindow.INPUT_METHOD_NEEDED);
+        scrimPopupWindow.update();
+    }
+
     private boolean aoiCanSelectMessage(MessageObject message) {
         int type = getMessageType(message);
         if (type < 2 || type == 20 || type == MessageObject.TYPE_SUGGEST_PHOTO) {
@@ -9533,6 +9539,13 @@ public class ChatActivity extends BaseFragment implements
                 .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
                 .setVisible(WindowInsetsCompat.Type.ime(), false)
                 .build();
+        }
+        if (insets != null && scrimPopupWindow != null && scrimPopupWindow.getInputMethodMode() == ActionBarPopupWindow.INPUT_METHOD_NEEDED) {
+            final Insets ime = windowInsetsStateHolder.getInsets(WindowInsetsCompat.Type.ime());
+            return new WindowInsetsCompat.Builder(insets)
+                    .setInsets(WindowInsetsCompat.Type.ime(), ime)
+                    .setVisible(WindowInsetsCompat.Type.ime(), ime.bottom > 0)
+                    .build();
         }
         return insets;
     }
@@ -32623,10 +32636,13 @@ public class ChatActivity extends BaseFragment implements
         final View content = popupWindow.getContentView();
         final View root = content.getRootView();
         final boolean[] waitingInsets = new boolean[1];
+        final ValueAnimator animator = new ValueAnimator();
+        animator.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
+        animator.addUpdateListener(animation -> popupWindow.update(scrimPopupX, (int) animation.getAnimatedValue(), -1, -1));
         final Runnable fit = () -> {
             final WindowInsets insets = root.getRootWindowInsets();
             final int imeBottom = insets == null ? 0 : insets.getInsets(WindowInsets.Type.ime()).bottom;
-            if (imeBottom <= 0 || waitingInsets[0] || popupWindow != scrimPopupWindow || !popupWindow.isShowing() || !content.isLaidOut()) {
+            if (imeBottom <= 0 || waitingInsets[0] || animator.isRunning() || popupWindow != scrimPopupWindow || !popupWindow.isShowing() || !content.isLaidOut()) {
                 return;
             }
             final int[] location = new int[2];
@@ -32635,7 +32651,9 @@ public class ChatActivity extends BaseFragment implements
             final int popupY = Math.max(AndroidUtilities.statusBarHeight, scrimPopupY - (overlap > 0 ? overlap + dp(8) : 0));
             if (popupY != scrimPopupY) {
                 waitingInsets[0] = true;
-                popupWindow.update(scrimPopupX, scrimPopupY = popupY, -1, -1);
+                animator.setIntValues(scrimPopupY, scrimPopupY = popupY);
+                animator.setDuration(popupWindow.getInputMethodMode() == ActionBarPopupWindow.INPUT_METHOD_NEEDED ? AdjustPanLayoutHelper.keyboardDuration : 0);
+                animator.start();
             }
         };
         root.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -33923,7 +33941,7 @@ public class ChatActivity extends BaseFragment implements
                         });
                     }
                     if (option == OPTION_TRANSLATE) {
-                        TranslationMenu.bind(aoiChatManualTranslation, this, popupLayout, cell, message, groupedMessages, scrimBlur3Factory, () -> closeMenu(true));
+                        TranslationMenu.bind(aoiChatManualTranslation, this, popupLayout, cell, message, groupedMessages, scrimBlur3Factory, this::aoiRequestScrimPopupIme, () -> closeMenu(true));
                         /*final boolean translateEnabled = getMessagesController().getTranslateController().isContextTranslateEnabled();
                         String toLangDefault = LocaleController.getInstance().getCurrentLocale().getLanguage();
                         String toLang = TranslateAlert2.getToLanguage();
@@ -34414,6 +34432,11 @@ public class ChatActivity extends BaseFragment implements
 
                 @Override
                 public void dismiss(boolean animated) {
+                    if (getInputMethodMode() == INPUT_METHOD_NEEDED) {
+                        AndroidUtilities.hideKeyboard(getContentView());
+                        setFocusable(false);
+                        update();
+                    }
                     super.dismiss(animated);
                     if (finalReactionsLayout1 != null) {
                         finalReactionsLayout1.dismissParent(animated);
