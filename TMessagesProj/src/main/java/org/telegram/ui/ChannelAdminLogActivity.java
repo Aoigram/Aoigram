@@ -2935,6 +2935,13 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                     }
 
                     @Override
+                    public void forceUpdate(ChatMessageCell cell, boolean anchorScroll) {
+                        MessageObject message = cell.getMessageObject();
+                        message.forceUpdate = true;
+                        chatAdapter.updateRowWithMessageObject(message);
+                    }
+
+                    @Override
                     public void didPressSideButton(ChatMessageCell cell) {
                         if (getParentActivity() == null) {
                             return;
