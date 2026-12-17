@@ -21,6 +21,7 @@ import nu.gpu.aoigram.network.DownloadSpeedBoost;
 import nu.gpu.aoigram.profile.PeerIdDc;
 import nu.gpu.aoigram.remote.AppUpdates;
 import nu.gpu.aoigram.tabs.MainTabs;
+import nu.gpu.aoigram.translate.FeedTranslation;
 import nu.gpu.aoigram.utils.TabletMode;
 
 @SuppressLint("ApplySharedPref")
@@ -73,6 +74,7 @@ public final class AoiConfig {
     public static final StringConfig pinnedTranslationLanguages = register(new StringConfig("pinnedTranslationLanguages", ""));
     public static final IntConfig translationShowOriginal = register(new IntConfig("translationShowOriginal", 0));
     public static final StringConfig inputTranslationLanguage = register(new StringConfig("inputTranslationLanguage", "en"));
+    public static final IntConfig translatedFeeds = register(new IntConfig("translatedFeeds", FeedTranslation.FOR_YOU));
     public static final StringConfig llmProvider = register(new StringConfig("llmProvider", "custom"));
     public static final StringConfig llmUrl = register(new StringConfig("llmUrl", ""));
     public static final StringConfig llmCustomKey = register(new StringConfig("llmCustomKey", "", true));

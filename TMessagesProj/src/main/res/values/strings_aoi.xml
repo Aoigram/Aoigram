@@ -349,4 +349,6 @@
     <string name="ChannelUnhiddenInAdded">**%1$s** will appear in Added again.</string>
     <string name="HiddenAddedChannels">Hidden from Added</string>
     <string name="HiddenAddedChannelsInfo">Channels you hid from Added.</string>
+    <string name="TranslatedFeeds">Feeds</string>
+    <string name="TranslatedFeedsAll">All</string>
 </resources>

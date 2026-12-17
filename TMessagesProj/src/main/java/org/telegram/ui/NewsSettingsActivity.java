@@ -20,6 +20,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_feed;
 import org.telegram.ui.Cells.FeedPromptCell;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.RecyclerListView;
@@ -31,6 +32,7 @@ import org.telegram.ui.Components.UniversalFragment;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import nu.gpu.aoigram.config.AoiConfig;
 import nu.gpu.aoigram.news.HiddenAddedChannels;
 import nu.gpu.aoigram.news.HiddenAddedChannelsActivity;
 import nu.gpu.aoigram.translate.FeedTranslation;
@@ -43,7 +45,7 @@ import nu.gpu.aoigram.translate.FeedTranslation;
  * "Settings saved" waits for all of them.
  */
 public class NewsSettingsActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
-    private static final int ID_HIDDEN_ADDED = 4;
+    private static final int ID_HIDDEN_ADDED = 4, ID_TRANSLATED_FEEDS = 5;
 
     public interface Delegate {
         /** The page closed with a change: the feed shows it at once. */
@@ -282,6 +284,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
             // the island's header with the translate sheet's language selector
             items.add(UItem.asCustom(ID_TRANSLATE_HEADER, translateHeader()));
             items.add(UItem.asCheck(ID_TRANSLATE, getString(R.string.NewsSettingsTranslatePosts)).setChecked(translate));
+            if (translate) items.add(UItem.asSettingsCell(ID_TRANSLATED_FEEDS, getString(R.string.TranslatedFeeds), FeedTranslation.feedsLabel(AoiConfig.translatedFeeds.get())));
             items.add(UItem.asSpace(ID_GAP_TRANSLATE, AndroidUtilities.dp(ISLAND_GAP)));
         }
         if (translate) {
@@ -409,6 +412,15 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
         }
         if (id == ID_HIDDEN_ADDED) {
             presentFragment(new HiddenAddedChannelsActivity(this::changed));
+            return;
+        }
+        if (id == ID_TRANSLATED_FEEDS) {
+            String[] labels = {FeedTranslation.feedsLabel(FeedTranslation.FOR_YOU), FeedTranslation.feedsLabel(FeedTranslation.ADDED), FeedTranslation.feedsLabel(FeedTranslation.ALL)};
+            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, getString(R.string.TranslatedFeeds), AoiConfig.translatedFeeds.get(), (dialog, which) -> {
+                if (which == AoiConfig.translatedFeeds.get()) return;
+                AoiConfig.translatedFeeds.set(which);
+                changed();
+            }));
             return;
         }
         if (id == ID_ARCHIVE) {

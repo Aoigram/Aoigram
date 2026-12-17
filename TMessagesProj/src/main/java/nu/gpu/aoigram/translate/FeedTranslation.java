@@ -1,9 +1,12 @@
 package nu.gpu.aoigram.translate;
 
+import static org.telegram.messenger.LocaleController.getString;
+
 import android.text.TextUtils;
 
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.R;
 import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.RequestDelegate;
@@ -18,11 +21,29 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 
+import nu.gpu.aoigram.config.AoiConfig;
 import nu.gpu.aoigram.utils.ErrorFeedback;
 
 public final class FeedTranslation {
 
+    public static final int FOR_YOU = 0;
+    public static final int ADDED = 1;
+    public static final int ALL = 2;
+
     private static final Set<Integer> notified = new HashSet<>();
+
+    public static boolean translates(boolean added) {
+        int feeds = AoiConfig.translatedFeeds.get();
+        return feeds == ALL || feeds == (added ? ADDED : FOR_YOU);
+    }
+
+    public static String feedsLabel(int feeds) {
+        return getString(switch (feeds) {
+            case ADDED -> R.string.Added;
+            case ALL -> R.string.TranslatedFeedsAll;
+            default -> R.string.NewsForYou;
+        });
+    }
 
     public static boolean available(int account) {
         return TranslationOptions.defaultProvider() != TranslationOptions.TELEGRAM || UserConfig.getInstance(account).isPremium();
