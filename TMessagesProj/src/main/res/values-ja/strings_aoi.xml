@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">**%1$s** は再び「追加済」に表示されます。</string>
     <string name="HiddenAddedChannels">「追加済」で非表示</string>
     <string name="HiddenAddedChannelsInfo">「追加済」で非表示にしたチャンネルです。</string>
+    <string name="TranslatedFeeds">フィード</string>
+    <string name="TranslatedFeedsAll">すべて</string>
 </resources>

@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">**%1$s** kanalı yeniden «Eklenenler» bölümünde görünecek.</string>
     <string name="HiddenAddedChannels">«Eklenenler» bölümünde gizlenenler</string>
     <string name="HiddenAddedChannelsInfo">«Eklenenler» bölümünde gizlediğiniz kanallar.</string>
+    <string name="TranslatedFeeds">Akışlar</string>
+    <string name="TranslatedFeedsAll">Tümü</string>
 </resources>

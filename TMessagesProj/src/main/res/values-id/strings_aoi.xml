@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">Kanal **%1$s** akan muncul lagi di \"Ditambahkan\".</string>
     <string name="HiddenAddedChannels">Disembunyikan dari \"Ditambahkan\"</string>
     <string name="HiddenAddedChannelsInfo">Kanal yang Anda sembunyikan dari \"Ditambahkan\".</string>
+    <string name="TranslatedFeeds">Umpan berita</string>
+    <string name="TranslatedFeedsAll">Semua</string>
 </resources>

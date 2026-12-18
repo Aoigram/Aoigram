@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">کانال **%1$s** دوباره در «افزوده‌شده‌ها» نمایش داده می‌شود.</string>
     <string name="HiddenAddedChannels">پنهان‌شده از «افزوده‌شده‌ها»</string>
     <string name="HiddenAddedChannelsInfo">کانال‌هایی که از «افزوده‌شده‌ها» پنهان کرده‌اید.</string>
+    <string name="TranslatedFeeds">فیدها</string>
+    <string name="TranslatedFeedsAll">همه</string>
 </resources>

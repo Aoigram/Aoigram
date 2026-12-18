@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">Kanał **%1$s** znów będzie widoczny w „Dodane”.</string>
     <string name="HiddenAddedChannels">Ukryte w „Dodane”</string>
     <string name="HiddenAddedChannelsInfo">Kanały ukryte przez Ciebie w „Dodane”.</string>
+    <string name="TranslatedFeeds">Kanały aktualności</string>
+    <string name="TranslatedFeedsAll">Wszystkie</string>
 </resources>

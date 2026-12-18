@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">ستظهر القناة **%1$s** مجددًا في «المضافة».</string>
     <string name="HiddenAddedChannels">المخفية من «المضافة»</string>
     <string name="HiddenAddedChannelsInfo">القنوات التي أخفيتها من «المضافة».</string>
+    <string name="TranslatedFeeds">الموجزات</string>
+    <string name="TranslatedFeedsAll">الكل</string>
 </resources>

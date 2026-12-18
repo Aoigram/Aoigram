@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">Kênh **%1$s** sẽ xuất hiện lại trong \"Đã thêm\".</string>
     <string name="HiddenAddedChannels">Đã ẩn khỏi \"Đã thêm\"</string>
     <string name="HiddenAddedChannelsInfo">Các kênh bạn đã ẩn khỏi \"Đã thêm\".</string>
+    <string name="TranslatedFeeds">Bảng tin</string>
+    <string name="TranslatedFeedsAll">Tất cả</string>
 </resources>

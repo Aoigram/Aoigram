@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">Канал **%1$s** знову показуватиметься в розділі «Додані».</string>
     <string name="HiddenAddedChannels">Приховані в «Доданих»</string>
     <string name="HiddenAddedChannelsInfo">Канали, які ви приховали в розділі «Додані».</string>
+    <string name="TranslatedFeeds">Стрічки</string>
+    <string name="TranslatedFeedsAll">Усі</string>
 </resources>

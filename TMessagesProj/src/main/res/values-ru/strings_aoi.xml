@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">Канал **%1$s** снова будет отображаться в разделе «Добавленные».</string>
     <string name="HiddenAddedChannels">Скрытые в «Добавленных»</string>
     <string name="HiddenAddedChannelsInfo">Каналы, которые вы скрыли в разделе «Добавленные».</string>
+    <string name="TranslatedFeeds">Ленты</string>
+    <string name="TranslatedFeedsAll">Все</string>
 </resources>

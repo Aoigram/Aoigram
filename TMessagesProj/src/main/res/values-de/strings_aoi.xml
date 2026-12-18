@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">Der Kanal **%1$s** erscheint wieder in „Hinzugefügt“.</string>
     <string name="HiddenAddedChannels">In „Hinzugefügt“ ausgeblendet</string>
     <string name="HiddenAddedChannelsInfo">Kanäle, die du in „Hinzugefügt“ ausgeblendet hast.</string>
+    <string name="TranslatedFeeds">Feeds</string>
+    <string name="TranslatedFeedsAll">Alle</string>
 </resources>

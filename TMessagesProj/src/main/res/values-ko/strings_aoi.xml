@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">**%1$s** 채널이 \"추가됨\"에 다시 표시됩니다.</string>
     <string name="HiddenAddedChannels">\"추가됨\"에서 숨김</string>
     <string name="HiddenAddedChannelsInfo">\"추가됨\"에서 숨긴 채널입니다.</string>
+    <string name="TranslatedFeeds">피드</string>
+    <string name="TranslatedFeedsAll">전체</string>
 </resources>

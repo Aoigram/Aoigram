@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">Il canale **%1$s** apparirà di nuovo in «Aggiunti».</string>
     <string name="HiddenAddedChannels">Nascosti in «Aggiunti»</string>
     <string name="HiddenAddedChannelsInfo">Canali che hai nascosto in «Aggiunti».</string>
+    <string name="TranslatedFeeds">Feed</string>
+    <string name="TranslatedFeedsAll">Tutti</string>
 </resources>

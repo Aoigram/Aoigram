@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">La chaîne **%1$s** apparaîtra de nouveau dans « Ajoutés ».</string>
     <string name="HiddenAddedChannels">Masquées dans « Ajoutés »</string>
     <string name="HiddenAddedChannelsInfo">Chaînes que vous avez masquées dans « Ajoutés ».</string>
+    <string name="TranslatedFeeds">Fils d’actualités</string>
+    <string name="TranslatedFeedsAll">Tous</string>
 </resources>

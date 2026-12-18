@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">**%1$s** 将重新出现在“已添加”中。</string>
     <string name="HiddenAddedChannels">“已添加”中隐藏的频道</string>
     <string name="HiddenAddedChannelsInfo">你在“已添加”中隐藏的频道。</string>
+    <string name="TranslatedFeeds">信息流</string>
+    <string name="TranslatedFeedsAll">全部</string>
 </resources>

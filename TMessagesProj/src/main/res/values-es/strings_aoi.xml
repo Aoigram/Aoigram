@@ -347,4 +347,6 @@
     <string name="ChannelUnhiddenInAdded">El canal **%1$s** volverá a aparecer en «Añadidos».</string>
     <string name="HiddenAddedChannels">Ocultos en «Añadidos»</string>
     <string name="HiddenAddedChannelsInfo">Canales que ocultaste en «Añadidos».</string>
+    <string name="TranslatedFeeds">Feeds</string>
+    <string name="TranslatedFeedsAll">Todos</string>
 </resources>
