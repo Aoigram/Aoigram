@@ -149,7 +149,7 @@ android {
         buildConfigField "boolean", "BUNDLE", "false"
 
         ndk.abiFilters.addAll(rootProject.aoiAbis)
-        ndk.debugSymbolLevel = 'FULL'
+        ndk.debugSymbolLevel = 'NONE'
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 

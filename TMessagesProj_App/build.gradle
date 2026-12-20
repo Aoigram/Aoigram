@@ -94,7 +94,7 @@ android {
         versionName APP_VERSION_NAME
 
         proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
-        ndk.debugSymbolLevel = 'FULL'
+        ndk.debugSymbolLevel = 'NONE'
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
     }
