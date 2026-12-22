@@ -38,6 +38,8 @@ import nu.gpu.aoigram.network.DownloadSpeedBoost;
 
 public class FileLoadOperation {
 
+    private boolean speedBoosted;
+
     private final boolean FULL_LOGS = false;
     private final static int FINISH_CODE_DEFAULT = 0;
     private final static int FINISH_CODE_FILE_ALREADY_EXIST = 1;
@@ -302,12 +304,7 @@ public class FileLoadOperation {
     }
 
     private void updateParams() {
-        int speedBoost = AoiConfig.downloadSpeedBoost.get();
-        if (speedBoost == DownloadSpeedBoost.EXTREME && !forceSmallChunk) {
-            downloadChunkSizeBig = 1024 * 1024;
-            maxDownloadRequests = 12;
-            maxDownloadRequestsBig = 12;
-        } else if ((speedBoost == DownloadSpeedBoost.ON || preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams.get()) && !forceSmallChunk) {
+        if ((preloadPrefixSize > 0 || MessagesController.getInstance(currentAccount).config.getfileExperimentalParams.get()) && !forceSmallChunk) {
             downloadChunkSizeBig = 1024 * 512;
             maxDownloadRequests = 8;
             maxDownloadRequestsBig = 8;
@@ -869,6 +866,11 @@ public class FileLoadOperation {
             int byteBudget = (premium ? 16 : 2) * 1024 * 1024;
             currentMaxDownloadRequests = byteBudget / currentDownloadChunkSize;
         }
+        int speedBoost = useDownloadByteBudget && UserConfig.getInstance(currentAccount).isPremium() || isPreloadVideoOperation || totalBytesCount < bigFileSizeFrom ? DownloadSpeedBoost.OFF : AoiConfig.downloadSpeedBoost.get();
+        speedBoosted = speedBoost != DownloadSpeedBoost.OFF;
+        if (speedBoosted) {
+            currentMaxDownloadRequests = (speedBoost == DownloadSpeedBoost.EXTREME ? 12 : 4) * 1024 * 1024 / currentDownloadChunkSize;
+        }
     }
 
     // Same branch of start() that picks the regular chunk size.
@@ -1203,12 +1205,6 @@ public class FileLoadOperation {
                             for (int a = 0; a < count; a++) {
                                 long start = filePartsStream.readLong();
                                 long end = filePartsStream.readLong();
-                                while (start % currentDownloadChunkSize != 0) {
-                                    currentDownloadChunkSize /= 2;
-                                    if (useDownloadByteBudget) {
-                                        currentMaxDownloadRequests *= 2;
-                                    }
-                                }
                                 notLoadedBytesRanges.add(new Range(start, end));
                                 notRequestedBytesRanges.add(new Range(start, end));
                             }
@@ -2458,7 +2454,7 @@ public class FileLoadOperation {
             }
 
             int flags = (isForceRequest ? ConnectionsManager.RequestFlagForceDownload : 0);
-            if (useDownloadByteBudget) {
+            if (useDownloadByteBudget && !speedBoosted) {
                 flags |= ConnectionsManager.RequestFlagDownloadByteBudget;
                 if (totalBytesCount < 20 * 1024) {
                     flags |= ConnectionsManager.RequestFlagSmallDownload;
@@ -2497,7 +2493,7 @@ public class FileLoadOperation {
 
             if (!isPreloadVideoOperation && supportsPreloading && preloadStream != null && preloadedBytesRanges != null) {
                 PreloadRange range = preloadedBytesRanges.get(requestInfo.offset);
-                if (range != null && (range.length == currentDownloadChunkSize || requestInfo.offset + range.length == totalBytesCount)) {
+                if (range != null) {
                     requestInfo.response = new TLRPC.TL_upload_file();
                     try {
                         if (BuildVars.DEBUG_VERSION && range.length > Integer.MAX_VALUE) {

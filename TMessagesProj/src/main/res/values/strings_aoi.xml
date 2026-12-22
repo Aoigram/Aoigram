@@ -52,7 +52,7 @@
     <string name="DownloadSpeedBoostOn">On</string>
     <string name="DownloadSpeedBoostExtreme">Extreme</string>
     <string name="UploadSpeedBoost">Upload speed boost</string>
-    <string name="SpeedBoostInfo">Download boost only affects videos and audio. Extreme may be slower on unstable connections.</string>
+    <string name="SpeedBoostInfo">Download boost only affects files of 10 MB or larger on accounts without Premium. Heavy downloading may be throttled by the server.</string>
     <string name="PreferOriginalQuality">Prefer Original Quality</string>
     <string name="ShowMkvAsVideo">Show MKV as Video</string>
     <string name="StreamAllVideos">Stream All Videos</string>
