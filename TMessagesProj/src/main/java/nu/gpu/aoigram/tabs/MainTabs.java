@@ -3,7 +3,9 @@ package nu.gpu.aoigram.tabs;
 import static org.telegram.messenger.LocaleController.getString;
 
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.DialogsActivity;
+import org.telegram.ui.MainTabsActivity;
 
 import nu.gpu.aoigram.config.AoiConfig;
 
@@ -31,6 +33,13 @@ public final class MainTabs {
 
     public static boolean isHideOnScroll() {
         return AoiConfig.mainTabsVisibility.get() == HIDE_ON_SCROLL;
+    }
+
+    public static void setHiddenByScroll(BaseFragment fragment, boolean hidden) {
+        if (fragment.getParentLayout() == null) return;
+        for (BaseFragment parent : fragment.getParentLayout().getFragmentStack()) {
+            if (parent instanceof MainTabsActivity tabs) tabs.setTabsHiddenByScroll(fragment, hidden);
+        }
     }
 
     public static int getHeight() {

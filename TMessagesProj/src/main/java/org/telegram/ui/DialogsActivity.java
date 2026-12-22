@@ -11402,9 +11402,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         floatingButtonHidden = hide;
         updateFloatingButtonVisibility(true);
-        if (mainTabsActivityController != null && !rightSlidingDialogContainer.hasFragment()) {
-            mainTabsActivityController.setTabsHiddenByScroll(this, hide);
-        }
+        if (!rightSlidingDialogContainer.hasFragment()) MainTabs.setHiddenByScroll(this, hide);
 
         if (hide) {
             if (storyHint != null) {

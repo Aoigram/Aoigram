@@ -109,12 +109,6 @@ import me.vkryl.android.animator.FactorAnimator;
 import nu.gpu.aoigram.tabs.MainTabs;
 
 public class ContactsActivity extends BaseFragment implements FactorAnimator.Target, NotificationCenter.NotificationCenterDelegate, MainTabsActivity.TabFragmentDelegate, WindowAnimatedInsetsProvider.Listener {
-    private MainTabsActivityController mainTabsActivityController;
-
-    public void setMainTabsActivityController(MainTabsActivityController controller) {
-        mainTabsActivityController = controller;
-    }
-
     private static final int ANIMATOR_ID_SECTION_LETTERS = 0;
 
     /** Section letters appear after the list fades in with the name sorting. */
@@ -763,9 +757,7 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
                     if (dy != 0 && scrollUpdated && (goingDown || scrollingManually)) {
                         floatingButtonVisibleByScroll = !goingDown;
                         checkUi_floatingButtonVisible();
-                        if (mainTabsActivityController != null) {
-                            mainTabsActivityController.setTabsHiddenByScroll(ContactsActivity.this, goingDown);
-                        }
+                        MainTabs.setHiddenByScroll(ContactsActivity.this, goingDown);
                     }
                     scrollUpdated = true;
                 }

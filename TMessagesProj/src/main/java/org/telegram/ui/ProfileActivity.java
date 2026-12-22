@@ -374,12 +374,6 @@ import nu.gpu.aoigram.tabs.MainTabs;
 public class ProfileActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, DialogsActivity.DialogsActivityDelegate, SharedMediaLayout.SharedMediaPreloaderDelegate, ImageUpdater.ImageUpdaterDelegate, SharedMediaLayout.Delegate, MainTabsActivity.TabFragmentDelegate {
     private final static int add_to_folder = 99;
 
-    private MainTabsActivityController mainTabsActivityController;
-
-    public void setMainTabsActivityController(MainTabsActivityController controller) {
-        mainTabsActivityController = controller;
-    }
-
     private int idDcRow;
     private HintView2 registrationHint;
 
@@ -6218,9 +6212,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
             @Override
             public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
-                if (mainTabsActivityController != null && dy != 0) {
-                    mainTabsActivityController.setTabsHiddenByScroll(ProfileActivity.this, dy > 0);
-                }
+                if (dy != 0) MainTabs.setHiddenByScroll(ProfileActivity.this, dy > 0);
                 if (fwdRestrictedHint != null) {
                     fwdRestrictedHint.hide();
                 }

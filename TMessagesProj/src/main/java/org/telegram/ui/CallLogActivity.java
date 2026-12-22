@@ -117,11 +117,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import nu.gpu.aoigram.tabs.MainTabs;
 
 public class CallLogActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, MainTabsActivity.TabFragmentDelegate {
-	private MainTabsActivityController mainTabsActivityController;
-
-	public void setMainTabsActivityController(MainTabsActivityController controller) {
-		mainTabsActivityController = controller;
-	}
 
 	private EmptyTextProgressView emptyView;
 	private LinearLayoutManager layoutManager;
@@ -825,9 +820,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 				if (dy != 0 && scrollUpdated) {
 					floatingButton.setButtonVisible(dy < 0, true);
-					if (mainTabsActivityController != null) {
-						mainTabsActivityController.setTabsHiddenByScroll(CallLogActivity.this, dy > 0);
-					}
+					MainTabs.setHiddenByScroll(CallLogActivity.this, dy > 0);
 				}
 				scrollUpdated = true;
 			}

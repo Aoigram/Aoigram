@@ -110,6 +110,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         animatorTabsVisible.setValue(tabsVisible && !MainTabs.isHidden(), true);
     }
 
+    public void setTabsHiddenByScroll(BaseFragment fragment, boolean hidden) {
+        if (getCurrentVisibleFragment() == fragment) {
+            updateTabsVisible();
+            animatorTabsHiddenByScroll.setValue(hidden && MainTabs.isHideOnScroll(), true);
+        }
+    }
+
     private void showTabsHiddenByScroll() {
         updateTabsVisible();
         animatorTabsHiddenByScroll.setValue(false, true);
@@ -1003,30 +1010,24 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (position == positionNewsOrContacts()) {
             if (newsTabShown) {
                 NewsActivity newsActivity = new NewsActivity();
-                newsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
+                newsActivity.hasMainTabs = true;
                 return newsActivity;
             }
             Bundle args = new Bundle();
             args.putBoolean("needPhonebook", true);
             args.putBoolean("needFinishFragment", false);
             args.putBoolean("hasMainTabs", true);
-            ContactsActivity contactsActivity = new ContactsActivity(args);
-            contactsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
-            return contactsActivity;
+            return new ContactsActivity(args);
         } else if (position == POSITION_CALLS_OR_SETTINGS) {
             if (callsTabShown) {
                 Bundle args = new Bundle();
                 args.putBoolean("needFinishFragment", false);
                 args.putBoolean("hasMainTabs", true);
-                CallLogActivity callLogActivity = new CallLogActivity(args);
-                callLogActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
-                return callLogActivity;
+                return new CallLogActivity(args);
             }
             Bundle args = new Bundle();
             args.putBoolean("hasMainTabs", true);
-            SettingsActivity settingsActivity = new SettingsActivity(args);
-            settingsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
-            return settingsActivity;
+            return new SettingsActivity(args);
         } else if (position == positionChats()) {
             Bundle args = new Bundle();
             args.putBoolean("hasMainTabs", true);
@@ -1039,9 +1040,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             args.putBoolean("my_profile", true);
             // args.putBoolean("expandPhoto", true);
             args.putBoolean("hasMainTabs", true);
-            ProfileActivity profileActivity = new ProfileActivity(args);
-            profileActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
-            return profileActivity;
+            return new ProfileActivity(args);
         }
         return null;
     }
@@ -1425,14 +1424,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         public void setTabsVisible(boolean visible) {
             tabsVisible = visible;
             updateTabsVisible();
-        }
-
-        @Override
-        public void setTabsHiddenByScroll(BaseFragment fragment, boolean hidden) {
-            if (getCurrentVisibleFragment() == fragment) {
-                updateTabsVisible();
-                animatorTabsHiddenByScroll.setValue(hidden && MainTabs.isHideOnScroll(), true);
-            }
         }
     }
 

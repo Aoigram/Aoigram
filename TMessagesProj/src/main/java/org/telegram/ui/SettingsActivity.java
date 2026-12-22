@@ -156,11 +156,6 @@ import me.vkryl.android.animator.FactorAnimator;
 import java.util.HashSet;
 
 public class SettingsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, ImageUpdater.ImageUpdaterDelegate, MainTabsActivity.TabFragmentDelegate, FactorAnimator.Target {
-    private MainTabsActivityController mainTabsActivityController;
-
-    public void setMainTabsActivityController(MainTabsActivityController controller) {
-        mainTabsActivityController = controller;
-    }
 
     private static final int ANIMATOR_ID_SEARCH_PAGE_VISIBLE = 0;
     private static final int AOI_SETTINGS_ROW = 1000;
@@ -342,9 +337,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 updateActionBarVisible();
                 updateAvatarHide();
-                if (mainTabsActivityController != null && dy != 0) {
-                    mainTabsActivityController.setTabsHiddenByScroll(SettingsActivity.this, dy > 0);
-                }
+                if (dy != 0) MainTabs.setHiddenByScroll(SettingsActivity.this, dy > 0);
                 if (listView.scrollingByUser) {
                     AndroidUtilities.hideKeyboard(fragmentView);
                 }

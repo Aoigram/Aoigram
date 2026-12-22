@@ -131,14 +131,10 @@ import nu.gpu.aoigram.tabs.MainTabs;
 import nu.gpu.aoigram.translate.FeedTranslation;
 
 public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
-    private MainTabsActivityController mainTabsActivityController;
-
-    public void setMainTabsActivityController(MainTabsActivityController controller) {
-        mainTabsActivityController = controller;
-    }
+    public boolean hasMainTabs;
 
     private int getMainTabsInset() {
-        return mainTabsActivityController != null ? MainTabs.getInset() : 0;
+        return hasMainTabs ? MainTabs.getInset() : 0;
     }
 
     private static boolean translatesPage(int page) {
@@ -492,7 +488,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             // (For you -> Chats, Added -> Chats), see canParentTabsSlide(). A swipe from a row's edge zone toward the
             // previous page is the row's.
             @Override protected boolean canScrollForward(MotionEvent e) {
-                return mainTabsActivityController == null && !isPinching() && super.canScrollForward(e);
+                return !hasMainTabs && !isPinching() && super.canScrollForward(e);
             }
             @Override protected boolean canScrollBackward(MotionEvent e) {
                 return !isPinching() && !isRowSwipeCandidate(false) && super.canScrollBackward(e);
@@ -799,9 +795,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                 updateReads(page);
                 prefetch(page);
                 placeAds(page);
-                if (mainTabsActivityController != null && dy != 0) {
-                    mainTabsActivityController.setTabsHiddenByScroll(NewsActivity.this, dy > 0);
-                }
+                if (dy != 0) MainTabs.setHiddenByScroll(NewsActivity.this, dy > 0);
             }
         });
         // The glass (header, tab bar) is captured anew as the list scrolls, its rows come and go and results arrive:
