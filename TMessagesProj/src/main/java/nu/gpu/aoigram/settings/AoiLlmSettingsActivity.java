@@ -140,8 +140,6 @@ public final class AoiLlmSettingsActivity extends BaseAoiSettingsActivity {
         ModelDialog(LlmSettings.Preset preset) {
             this.preset = preset;
             Context context = getContext();
-            candidates.add(preset.defaultModel());
-            candidates.remove("");
             input = input(AoiLlmSettingsActivity.this, preset.effectiveModel(), getString(R.string.LlmModelHint));
             status = new TextView(context);
             status.setText(getString(R.string.LlmLoadingModels));
@@ -213,7 +211,6 @@ public final class AoiLlmSettingsActivity extends BaseAoiSettingsActivity {
                     status.setText(error);
                     return;
                 }
-                candidates.clear();
                 String defaultModel = preset.defaultModel();
                 if (!defaultModel.isEmpty()) candidates.add(defaultModel);
                 candidates.addAll(result);

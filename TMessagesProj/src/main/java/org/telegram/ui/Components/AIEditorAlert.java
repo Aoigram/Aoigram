@@ -100,6 +100,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Locale;
 
+import org.telegram.messenger.utils.TextWatcherImpl;
+
 import nu.gpu.aoigram.translate.AutoSendTranslation;
 import nu.gpu.aoigram.translate.TranslationLanguages;
 import nu.gpu.aoigram.translate.TranslationTask;
@@ -177,15 +179,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
                 request();
             });
         }
-        searchField.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
+        searchField.addTextChangedListener(new TextWatcherImpl() {
             @Override
             public void afterTextChanged(Editable e) {
                 String q = e.toString().trim().toLowerCase(Locale.ROOT);

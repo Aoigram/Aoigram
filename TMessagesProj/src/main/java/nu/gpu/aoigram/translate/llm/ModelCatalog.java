@@ -86,7 +86,6 @@ public final class ModelCatalog {
     }
 
     public static void sort(LlmSettings.Preset preset, List<String> models) {
-        if (preset == LlmSettings.GOOGLE_AGENT_PLATFORM) return;
         Comparator<String> order = String.CASE_INSENSITIVE_ORDER;
         if (preset == LlmSettings.OPENROUTER) {
             order = Comparator.comparing((String model) -> !model.toLowerCase(Locale.ROOT).endsWith(":free"))
