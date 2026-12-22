@@ -348,6 +348,7 @@ import nu.gpu.aoigram.config.AoiConfig;
 import nu.gpu.aoigram.media.PhotoClipboard;
 import nu.gpu.aoigram.translate.InputTranslation;
 import nu.gpu.aoigram.translate.InputTranslationMenu;
+import nu.gpu.aoigram.translate.MediaTranslation;
 import nu.gpu.aoigram.translate.TranslationOptions;
 import nu.gpu.aoigram.translate.TranslationSignature;
 import nu.gpu.aoigram.translate.TranslationTask;
@@ -5834,7 +5835,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }, 32);
                     updateCaptionTranslated();
                     if (aoiPhotoTranslation != null) aoiPhotoTranslation.cancel();
-                    aoiPhotoTranslation = MessagesController.getInstance(currentAccount).getTranslateController().translatePhoto(messageObject, () -> {
+                    aoiPhotoTranslation = MediaTranslation.translatePhoto(currentAccount, messageObject, () -> {
                         captionTranslated = messageObject.messageOwner.translatedText != null && TranslationSignature.valid(messageObject, TranslationOptions.defaults(TranslateAlert2.getToLanguage()));
                         if (!captionTranslated) {
                             menuItem.showSubItem(gallery_menu_translate);

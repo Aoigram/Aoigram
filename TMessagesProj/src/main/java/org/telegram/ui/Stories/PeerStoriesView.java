@@ -221,6 +221,7 @@ import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 
 import nu.gpu.aoigram.config.AoiConfig;
+import nu.gpu.aoigram.translate.MediaTranslation;
 import nu.gpu.aoigram.translate.TranslationSignature;
 import nu.gpu.aoigram.translate.TranslationTask;
 
@@ -234,7 +235,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         aoiStorySource = source;
         if (delegate != null) delegate.setTranslating(true);
         long start = System.currentTimeMillis();
-        aoiStoryTranslation = MessagesController.getInstance(currentAccount).getTranslateController().translateStory(source, () -> {
+        aoiStoryTranslation = MediaTranslation.translateStory(currentAccount, source, () -> {
             if (currentStory.storyItem != source) return;
             aoiStoryTranslation.post(() -> {
                 aoiStoryTranslation = null;

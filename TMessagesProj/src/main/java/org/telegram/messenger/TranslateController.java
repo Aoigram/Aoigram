@@ -56,10 +56,7 @@ import nu.gpu.aoigram.translate.ChatAutoTranslation;
 import nu.gpu.aoigram.translate.TranslationContext;
 import nu.gpu.aoigram.translate.TranslationLanguages;
 import nu.gpu.aoigram.translate.TranslationOptions;
-import nu.gpu.aoigram.translate.TranslationService;
 import nu.gpu.aoigram.translate.TranslationSignature;
-import nu.gpu.aoigram.translate.TranslationTask;
-import nu.gpu.aoigram.utils.ErrorFeedback;
 
 public class TranslateController extends BaseController {
 
@@ -2045,34 +2042,74 @@ public class TranslateController extends BaseController {
         );
     }
 
-    public TranslationTask translateStory(TL_stories.StoryItem storyItem, Runnable done) {
-        TranslationTask task = new TranslationTask();
-        if (storyItem == null) return task;
-        TranslationOptions options = TranslationOptions.defaults(TranslateAlert2.getToLanguage());
-        String signature = TranslationSignature.of(storyItem, options);
-        if (storyItem.translatedText != null && signature.equals(storyItem.aoiTranslationSignature)) {
-            if (done != null) task.post(done);
-            return task;
+    public void translateStory(TL_stories.StoryItem storyItem, Runnable done) {
+        if (storyItem == null) {
+            return;
         }
-        TLRPC.TL_textWithEntities text = new TLRPC.TL_textWithEntities();
+
+        final StoryKey key = new StoryKey(storyItem);
+
+        String toLang = TranslateAlert2.getToLanguage();
+
+        if (storyItem.translatedText != null && TextUtils.equals(storyItem.translatedLng, toLang)) {
+            if (done != null) {
+                done.run();
+            }
+            return;
+        }
+        if (translatingStories.contains(key)) {
+            if (done != null) {
+                done.run();
+            }
+            return;
+        }
+
+        translatingStories.add(key);
+
+        final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
+        req.flags |= 2;
+        final TLRPC.TL_textWithEntities text = new TLRPC.TL_textWithEntities();
         text.text = storyItem.caption;
         text.entities = storyItem.entities;
-        TranslationService.translate(task, currentAccount, text, options, null, (result, error) -> {
-            if (!signature.equals(TranslationSignature.of(storyItem, TranslationOptions.defaults(TranslateAlert2.getToLanguage())))) {
-                if (done != null) done.run();
-                return;
+        req.text.add(text);
+        req.to_lang = normalizeLanguage(toLang);
+        getConnectionsManager().sendRequest(req, (res, err) -> {
+            if (res instanceof TLRPC.TL_messages_translateResult) {
+                ArrayList<TLRPC.TL_textWithEntities> result = ((TLRPC.TL_messages_translateResult) res).result;
+                if (result.size() <= 0) {
+                    AndroidUtilities.runOnUIThread(() -> {
+                        storyItem.translatedLng = toLang;
+                        storyItem.translatedText = null;
+                        getMessagesController().getStoriesController().getStoriesStorage().putStoryInternal(storyItem.dialogId, storyItem);
+                        translatingStories.remove(key);
+                        if (done != null) {
+                            done.run();
+                        }
+                    });
+                    return;
+                }
+                final TLRPC.TL_textWithEntities textWithEntities = result.get(0);
+                AndroidUtilities.runOnUIThread(() -> {
+                    storyItem.translatedLng = toLang;
+                    storyItem.translatedText = TranslateAlert2.preprocess(text, textWithEntities);
+                    getMessagesController().getStoriesController().getStoriesStorage().putStoryInternal(storyItem.dialogId, storyItem);
+                    translatingStories.remove(key);
+                    if (done != null) {
+                        done.run();
+                    }
+                });
+            } else {
+                AndroidUtilities.runOnUIThread(() -> {
+                    storyItem.translatedLng = toLang;
+                    storyItem.translatedText = null;
+                    getMessagesController().getStoriesController().getStoriesStorage().putStoryInternal(storyItem.dialogId, storyItem);
+                    translatingStories.remove(key);
+                    if (done != null) {
+                        done.run();
+                    }
+                });
             }
-            storyItem.translatedLng = options.language();
-            storyItem.translatedText = result;
-            storyItem.aoiTranslationSignature = error == null ? signature : null;
-            if (error != null) {
-                storyItem.translated = false;
-                ErrorFeedback.show(error, false);
-            }
-            getMessagesController().getStoriesController().getStoriesStorage().putStoryInternal(storyItem.dialogId, storyItem);
-            if (done != null) done.run();
         });
-        return task;
     }
 
     public boolean isTranslatingStory(TL_stories.StoryItem storyItem) {
@@ -2139,32 +2176,78 @@ public class TranslateController extends BaseController {
         ) && !messageObject.translated;
     }
 
-    public TranslationTask translatePhoto(MessageObject messageObject, Runnable done) {
-        TranslationTask task = new TranslationTask();
-        if (messageObject == null || messageObject.messageOwner == null) return task;
-        TranslationOptions options = TranslationOptions.defaults(TranslateAlert2.getToLanguage());
-        String signature = TranslationSignature.of(messageObject, options);
-        if (messageObject.messageOwner.translatedText != null && signature.equals(messageObject.messageOwner.aoiTranslationSignature)) {
-            if (done != null) task.post(done);
-            return task;
+    public void translatePhoto(MessageObject messageObject, Runnable done) {
+        if (messageObject == null || messageObject.messageOwner == null) {
+            return;
         }
-        TLRPC.TL_textWithEntities text = new TLRPC.TL_textWithEntities();
+
+        final MessageKey key = new MessageKey(messageObject);
+
+        String toLang = TranslateAlert2.getToLanguage();
+
+        if (messageObject.messageOwner.translatedText != null && TextUtils.equals(messageObject.messageOwner.translatedToLanguage, toLang)) {
+            if (done != null) {
+                done.run();
+            }
+            return;
+        }
+        if (translatingPhotos.contains(key)) {
+            if (done != null) {
+                done.run();
+            }
+            return;
+        }
+
+        translatingPhotos.add(key);
+
+        final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
+        req.flags |= 2;
+        final TLRPC.TL_textWithEntities text = new TLRPC.TL_textWithEntities();
         text.text = messageObject.messageOwner.message;
         text.entities = messageObject.messageOwner.entities;
-        long start = System.currentTimeMillis();
-        TranslationService.translate(task, currentAccount, text, options, aoiTranslationContext.collect(messageObject, options), (result, error) -> {
-            if (!signature.equals(TranslationSignature.of(messageObject, TranslationOptions.defaults(TranslateAlert2.getToLanguage())))) {
-                if (done != null) done.run();
-                return;
+        if (text.entities == null) {
+            text.entities = new ArrayList<>();
+        }
+        req.text.add(text);
+        req.to_lang = normalizeLanguage(toLang);
+        final long start = System.currentTimeMillis();
+        getConnectionsManager().sendRequest(req, (res, err) -> {
+            if (res instanceof TLRPC.TL_messages_translateResult) {
+                ArrayList<TLRPC.TL_textWithEntities> result = ((TLRPC.TL_messages_translateResult) res).result;
+                if (result.size() <= 0) {
+                    AndroidUtilities.runOnUIThread(() -> {
+                        messageObject.messageOwner.translatedToLanguage = toLang;
+                        messageObject.messageOwner.translatedText = null;
+                        getMessagesStorage().updateMessageCustomParams(key.dialogId, messageObject.messageOwner);
+                        translatingPhotos.remove(key);
+                        if (done != null) {
+                            AndroidUtilities.runOnUIThread(done, Math.max(0, 400L - (System.currentTimeMillis() - start)));
+                        }
+                    });
+                    return;
+                }
+                final TLRPC.TL_textWithEntities textWithEntities = result.get(0);
+                AndroidUtilities.runOnUIThread(() -> {
+                    messageObject.messageOwner.translatedToLanguage = toLang;
+                    messageObject.messageOwner.translatedText = TranslateAlert2.preprocess(text, textWithEntities);
+                    getMessagesStorage().updateMessageCustomParams(key.dialogId, messageObject.messageOwner);
+                    translatingPhotos.remove(key);
+                    if (done != null) {
+                        AndroidUtilities.runOnUIThread(done, Math.max(0, 400L - (System.currentTimeMillis() - start)));
+                    }
+                });
+            } else {
+                AndroidUtilities.runOnUIThread(() -> {
+                    messageObject.messageOwner.translatedToLanguage = toLang;
+                    messageObject.messageOwner.translatedText = null;
+                    getMessagesStorage().updateMessageCustomParams(key.dialogId, messageObject.messageOwner);
+                    translatingPhotos.remove(key);
+                    if (done != null) {
+                        AndroidUtilities.runOnUIThread(done, Math.max(0, 400L - (System.currentTimeMillis() - start)));
+                    }
+                });
             }
-            messageObject.messageOwner.translatedToLanguage = options.language();
-            messageObject.messageOwner.translatedText = result;
-            messageObject.messageOwner.aoiTranslationSignature = error == null ? signature : null;
-            getMessagesStorage().updateMessageCustomParams(messageObject.getDialogId(), messageObject.messageOwner);
-            if (error != null) ErrorFeedback.show(error, true);
-            if (done != null) task.post(done, Math.max(0, 400L - (System.currentTimeMillis() - start)));
         });
-        return task;
     }
 
     public static String normalizeLanguage(String lng) {
