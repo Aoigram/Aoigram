@@ -11,7 +11,6 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.Cells.HeaderCell;
-import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.SlideChooseView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -77,12 +76,7 @@ public final class AoiGeneralSettingsActivity extends BaseAoiSettingsActivity {
     protected void onItemClick(UItem item, View view, int position, float x, float y) {
         super.onItemClick(item, view, position, x, y);
         if (item.object == AoiConfig.idDcType) {
-            String[] labels = {PeerIdDc.getLabel(PeerIdDc.HIDDEN), PeerIdDc.getLabel(PeerIdDc.TELEGRAM_API), PeerIdDc.getLabel(PeerIdDc.BOT_API)};
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, getString(R.string.ShowIdAndDc), AoiConfig.idDcType.get(), (dialog, which) -> {
-                AoiConfig.idDcType.set(which);
-                listView.adapter.update(true);
-                parentLayout.rebuildFragments(0);
-            }));
+            selectOption(item, AoiConfig.idDcType, PeerIdDc.BOT_API, PeerIdDc::getLabel, () -> parentLayout.rebuildFragments(0));
         } else if (item.object == AoiConfig.formatTimeWithSeconds) {
             parentLayout.rebuildFragments(0);
         } else if (item.object == AoiConfig.hidePhone) {

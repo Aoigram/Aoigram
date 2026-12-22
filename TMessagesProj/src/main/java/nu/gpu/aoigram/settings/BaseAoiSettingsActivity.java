@@ -24,6 +24,7 @@ import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.ColoredImageSpan;
 import org.telegram.ui.Components.EditTextBoldCursor;
@@ -36,9 +37,12 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
 
 import java.util.ArrayList;
+import java.util.function.IntFunction;
+import java.util.stream.IntStream;
 
 import nu.gpu.aoigram.config.BoolConfig;
 import nu.gpu.aoigram.config.ConfigItem;
+import nu.gpu.aoigram.config.IntConfig;
 import nu.gpu.aoigram.config.StringConfig;
 
 public abstract class BaseAoiSettingsActivity extends BaseFragment {
@@ -184,6 +188,18 @@ public abstract class BaseAoiSettingsActivity extends BaseFragment {
         input.setHint(hint);
         input.setSelectAllOnFocus(true);
         return input;
+    }
+
+    protected void selectOption(UItem item, IntConfig config, int last, IntFunction<String> label, Runnable onChanged) {
+        String[] labels = IntStream.rangeClosed(0, last).mapToObj(label).toArray(String[]::new);
+        showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, item.text.toString(), config.get(), (dialog, which) -> {
+            if (which == config.get()) {
+                return;
+            }
+            config.set(which);
+            listView.adapter.update(true);
+            onChanged.run();
+        }));
     }
 
     protected void editString(CharSequence title, StringConfig config, String hint) {

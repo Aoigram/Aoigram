@@ -91,10 +91,8 @@ public final class AoiTranslatorSettingsActivity extends BaseAoiSettingsActivity
         } else if (item.id == 3) {
             presentFragment(new RestrictedLanguagesSelectActivity());
         } else if (item.id == 4) {
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), originalLabels(), getString(R.string.TranslationShowOriginal), AoiConfig.translationShowOriginal.get(), (dialog, which) -> {
-                AoiConfig.translationShowOriginal.set(which);
-                listView.adapter.update(true);
-            }));
+            String[] labels = originalLabels();
+            selectOption(item, AoiConfig.translationShowOriginal, labels.length - 1, value -> labels[value], () -> {});
         } else if (item.id == 5) presentFragment(new AoiLlmSettingsActivity());
         else if (item.id == 6 || item.id == 7) {
             TranslateController controller = getMessagesController().getTranslateController();

@@ -8,7 +8,6 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import org.telegram.messenger.R;
-import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.UItem;
@@ -131,53 +130,33 @@ public final class AoiAppearanceSettingsActivity extends BaseAoiSettingsActivity
     protected void onItemClick(UItem item, View view, int position, float x, float y) {
         super.onItemClick(item, view, position, x, y);
         if (item.object == AoiConfig.tabletMode) {
-            String[] labels = {TabletMode.getLabel(TabletMode.AUTO), TabletMode.getLabel(TabletMode.ON), TabletMode.getLabel(TabletMode.OFF)};
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, getString(R.string.TabletMode), AoiConfig.tabletMode.get(), (dialog, which) -> {
-                if (which == AoiConfig.tabletMode.get()) {
-                    return;
-                }
-                AoiConfig.tabletMode.set(which);
-                listView.adapter.update(true);
-                showRestartBulletin();
-            }));
+            selectOption(item, AoiConfig.tabletMode, TabletMode.OFF, TabletMode::getLabel, this::showRestartBulletin);
         } else if (item.object == AoiConfig.glareEffects) {
             folderTabsPreview.updateColors();
             mainTabsPreview.updateColors();
         } else if (item.object == AoiConfig.hideSearchBar) {
             parentLayout.rebuildFragments(0);
         } else if (item.object == AoiConfig.folderTabStyle) {
-            String[] labels = {FolderIcons.getLabel(FolderIcons.TITLE), FolderIcons.getLabel(FolderIcons.ICON), FolderIcons.getLabel(FolderIcons.ICON_AND_TITLE)};
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, getString(R.string.FolderTabStyle), AoiConfig.folderTabStyle.get(), (dialog, which) -> {
-                AoiConfig.folderTabStyle.set(which);
-                listView.adapter.update(true);
+            selectOption(item, AoiConfig.folderTabStyle, FolderIcons.ICON_AND_TITLE, FolderIcons::getLabel, () -> {
                 folderTabsPreview.updateTabs(true);
                 parentLayout.rebuildFragments(0);
-            }));
+            });
         } else if (item.object == AoiConfig.folderUnreadCounter) {
-            String[] labels = {FolderUnreadCounter.getLabel(FolderUnreadCounter.ALL), FolderUnreadCounter.getLabel(FolderUnreadCounter.UNMUTED), FolderUnreadCounter.getLabel(FolderUnreadCounter.HIDDEN)};
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, getString(R.string.FolderUnreadCounter), AoiConfig.folderUnreadCounter.get(), (dialog, which) -> {
-                AoiConfig.folderUnreadCounter.set(which);
-                listView.adapter.update(true);
+            selectOption(item, AoiConfig.folderUnreadCounter, FolderUnreadCounter.HIDDEN, FolderUnreadCounter::getLabel, () -> {
                 folderTabsPreview.updateCounters();
                 FolderUnreadCounter.reload();
-            }));
+            });
         } else if (item.object == AoiConfig.hideAllChatsTab) {
             folderTabsPreview.updateTabs(true);
             parentLayout.rebuildFragments(0);
         } else if (item.object == AoiConfig.mainTabsVisibility) {
-            String[] labels = {MainTabs.getLabel(MainTabs.ALWAYS), MainTabs.getLabel(MainTabs.HIDE_ON_SCROLL), MainTabs.getLabel(MainTabs.HIDDEN)};
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, getString(R.string.MainTabsVisibility), AoiConfig.mainTabsVisibility.get(), (dialog, which) -> {
-                if (which == AoiConfig.mainTabsVisibility.get()) {
-                    return;
-                }
-                boolean rebuild = MainTabs.isHidden() || which == MainTabs.HIDDEN;
-                AoiConfig.mainTabsVisibility.set(which);
-                listView.adapter.update(true);
+            boolean wasHidden = MainTabs.isHidden();
+            selectOption(item, AoiConfig.mainTabsVisibility, MainTabs.HIDDEN, MainTabs::getLabel, () -> {
                 mainTabsPreview.updateVisibility();
-                if (rebuild) {
+                if (wasHidden || MainTabs.isHidden()) {
                     parentLayout.rebuildFragments(0);
                 }
-            }));
+            });
         } else if (item.object == AoiConfig.hideMainTabsTitles) {
             mainTabsPreview.updateTitles();
             parentLayout.rebuildFragments(0);

@@ -6,7 +6,6 @@ import android.content.Context;
 import android.view.View;
 
 import org.telegram.messenger.R;
-import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Dictation.SpeechSettingsActivity;
@@ -144,25 +143,10 @@ public final class AoiChatSettingsActivity extends BaseAoiSettingsActivity {
         } else if (item.id == SPEECH_TO_TEXT) {
             presentFragment(new SpeechSettingsActivity());
         } else if (item.object == AoiConfig.videoMessageCamera) {
-            String[] labels = new String[VideoMessageCamera.REAR + 1];
-            for (int type = VideoMessageCamera.DEFAULT; type <= VideoMessageCamera.REAR; type++) {
-                labels[type] = VideoMessageCamera.getLabel(type);
-            }
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, getString(R.string.VideoMessageCamera), AoiConfig.videoMessageCamera.get(), (dialog, which) -> {
-                AoiConfig.videoMessageCamera.set(which);
-                listView.adapter.update(true);
-            }));
+            selectOption(item, AoiConfig.videoMessageCamera, VideoMessageCamera.REAR, VideoMessageCamera::getLabel, () -> {});
         } else if (item.object == AoiConfig.doubleTapIncomingAction || item.object == AoiConfig.doubleTapOutgoingAction) {
-            IntConfig config = (IntConfig) item.object;
-            String[] labels = new String[DoubleTap.DELETE + 1];
-            for (int action = DoubleTap.NONE; action <= DoubleTap.DELETE; action++) {
-                labels[action] = DoubleTap.getLabel(action);
-            }
-            showDialog(AlertsCreator.createSingleChoiceDialog(getParentActivity(), labels, item.text.toString(), config.get(), (dialog, which) -> {
-                config.set(which);
-                doubleTapPreview.setActions(AoiConfig.doubleTapIncomingAction.get(), AoiConfig.doubleTapOutgoingAction.get(), true);
-                listView.adapter.update(true);
-            }));
+            selectOption(item, (IntConfig) item.object, DoubleTap.DELETE, DoubleTap::getLabel,
+                    () -> doubleTapPreview.setActions(AoiConfig.doubleTapIncomingAction.get(), AoiConfig.doubleTapOutgoingAction.get(), true));
         } else {
             super.onItemClick(item, view, position, x, y);
         }
