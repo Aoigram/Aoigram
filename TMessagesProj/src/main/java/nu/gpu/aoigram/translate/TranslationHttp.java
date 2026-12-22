@@ -98,11 +98,10 @@ public final class TranslationHttp {
 
     public static <T> void send(TranslationTask task, Request request, boolean llm, Parser<T> parser, RetryCallback<T> callback) {
         Call call = (llm ? LLM_HTTP : HTTP).newCall(request);
-        task.add(call);
+        task.onCancel(call::cancel);
         call.enqueue(new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException exception) {
-                task.remove(call);
                 task.httpCode = 0;
                 task.post(() -> callback.done(null, 0, getString(R.string.TranslationNetworkError), exception instanceof InterruptedIOException ? -1 : 0));
             }
@@ -130,8 +129,6 @@ public final class TranslationHttp {
                     task.post(() -> callback.done(null, 0, getString(R.string.TranslationNetworkError), exception instanceof InterruptedIOException ? -1 : 0));
                 } catch (Exception exception) {
                     task.post(() -> callback.done(null, -1, failureText(), 0));
-                } finally {
-                    task.remove(call);
                 }
             }
         });
