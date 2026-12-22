@@ -432,6 +432,7 @@ public class ChatActivity extends BaseFragment implements
     private int aoiMyMessagesReturnId;
     private boolean aoiHideChannelBottomBar;
     private boolean aoiForwardNoQuote;
+    private boolean aoiForwardNoCaption;
     private ActionBarMenuItem.Item aoiMoreItem;
 
     private void aoiRequestScrimPopupIme() {
@@ -12102,6 +12103,8 @@ public class ChatActivity extends BaseFragment implements
                     args.putBoolean("onlySelect", true);
                     args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
                     args.putBoolean("quote", !forward);
+                    args.putBoolean("aoiForwardNoQuote", forward && messagePreviewParams.hideForwardSendersName);
+                    args.putBoolean("aoiForwardNoCaption", forward && messagePreviewParams.hideCaption);
                     final boolean reply = !forward && messagePreviewParams.replyMessage != null && !messagePreviewParams.replyMessage.messages.isEmpty() && messagePreviewParams.quote == null;
                     args.putBoolean("reply_to", reply);
                     if (reply) {
@@ -16341,6 +16344,7 @@ public class ChatActivity extends BaseFragment implements
                 messagePreviewParams.updateForward(messageObjectsToForward, dialog_id);
                 if (aoiForwardNoQuote) {
                     messagePreviewParams.hideForwardSendersName = true;
+                    messagePreviewParams.hideCaption |= aoiForwardNoCaption;
                     aoiForwardNoQuote = false;
                 }
                 if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
@@ -36556,6 +36560,7 @@ public class ChatActivity extends BaseFragment implements
             return false;
         }
         boolean noQuote = fragment.getArguments().getBoolean("aoiForwardNoQuote");
+        boolean noCaption = fragment.getArguments().getBoolean("aoiForwardNoCaption");
         ArrayList<MessageObject> fmessages = new ArrayList<>();
         if (forwardingMessage != null) {
             if (forwardingMessageGroup != null) {
@@ -36625,7 +36630,7 @@ public class ChatActivity extends BaseFragment implements
                         params.suggestionParams = messageSuggestionParams;
                         getSendMessagesHelper().sendMessage(params);
                     }
-                    getSendMessagesHelper().sendMessage(fmessages, did, noQuote, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+                    getSendMessagesHelper().sendMessage(fmessages, did, noQuote, noCaption, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                 }
                 fragment.finishFragment();
                 createUndoView();
@@ -36713,6 +36718,7 @@ public class ChatActivity extends BaseFragment implements
                         chatActivity.showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                     } else {
                         chatActivity.aoiForwardNoQuote = noQuote;
+                        chatActivity.aoiForwardNoCaption = noCaption;
                         chatActivity.showFieldPanelForForward(true, fmessages);
                     }
                     if (chatActivity.getDialogId() == getDialogId() && !AndroidUtilities.isTablet()) {
@@ -36742,6 +36748,7 @@ public class ChatActivity extends BaseFragment implements
                     showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                 } else {
                     aoiForwardNoQuote = noQuote;
+                    aoiForwardNoCaption = noCaption;
                     showFieldPanelForForward(true, fmessages);
                 }
                 if (AndroidUtilities.isTablet()) {
