@@ -481,45 +481,33 @@ public class ChatActivity extends BaseFragment implements
         return ChatObject.isChannel(currentChat) && !ChatObject.isMonoForum(currentChat) && currentChat.linked_monoforum_id != 0 && (ChatObject.canManageMonoForum(currentAccount, -currentChat.linked_monoforum_id) || aoiHideChannelBottomBar && currentChat.broadcast_messages_allowed);
     }
 
-    private View aoiCreateMoreMenu(Context context) {
-        ActionBarPopupWindow.ActionBarPopupWindowLayout layout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(context, 0, themeDelegate);
-        layout.setFitItems(true);
-        ActionBarMenuItem.addItem(layout, R.drawable.msg_arrow_back, getString(R.string.Back), false, themeDelegate).setOnClickListener(v -> headerItem.getPopupLayout().getSwipeBack().closeForeground());
-        ActionBarPopupWindow.GapView gap = new ActionBarPopupWindow.GapView(context, themeDelegate, Theme.key_actionBarDefaultSubmenuSeparator);
-        gap.setTag(R.id.fit_width_tag, 1);
-        layout.addView(gap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
-        aoiAddMoreItems((id, icon, iconDrawable, text) -> {
-            ActionBarMenuSubItem item = ActionBarMenuItem.addItem(layout, 0, text, false, themeDelegate);
-            item.setTextAndIcon(text, icon, iconDrawable);
-            item.setOnClickListener(v -> {
-                headerItem.closeSubMenu();
-                actionBar.getActionBarMenuOnItemClick().onItemClick(id);
-            });
-        });
-        return layout;
+    private View aoiCreateMoreMenu() {
+        ItemOptions more = ItemOptions.swipeback(headerItem.getPopupLayout(), themeDelegate);
+        more.getLinearLayout().setMinimumWidth(dp(196));
+        aoiFillMoreMenu(more, () -> headerItem.getPopupLayout().getSwipeBack().closeForeground(), headerItem::closeSubMenu);
+        return more.getLinearLayout();
     }
 
-    private void aoiAddMoreItems(Utilities.Callback4<Integer, Integer, Drawable, CharSequence> add) {
-        add.run(MENU_TO_BEGINNING, R.drawable.msg_go_up, null, getString(R.string.ToBeginning));
-        if (MyMessages.isAvailable(currentChat)) {
-            add.run(MENU_MY_MESSAGES, R.drawable.msg_usersearch, null, getString(R.string.MyMessages));
-        }
+    private void aoiFillMoreMenu(ItemOptions more, Runnable back, Runnable dismiss) {
+        Utilities.CallbackReturn<Integer, Runnable> click = id -> () -> {
+            dismiss.run();
+            actionBar.getActionBarMenuOnItemClick().onItemClick(id);
+        };
+        more.add(R.drawable.msg_arrow_back, getString(R.string.Back), back);
+        more.addGap();
+        more.add(R.drawable.msg_go_up, getString(R.string.ToBeginning), click.run(MENU_TO_BEGINNING));
+        more.addIf(MyMessages.isAvailable(currentChat), R.drawable.msg_usersearch, getString(R.string.MyMessages), click.run(MENU_MY_MESSAGES));
         if (ChatObject.isBoostSupported(currentChat) && (getUserConfig().isPremium() || ChatObject.isBoosted(chatInfo) || ChatObject.hasAdminRights(currentChat))) {
-            add.run(boost_group, 0, new RLottieDrawable(R.raw.boosts, dp(24), dp(24)), getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.BoostingBoostChannelMenu : R.string.BoostingBoostGroupMenu));
+            more.add(new RLottieDrawable(R.raw.boosts, dp(24), dp(24)), getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.BoostingBoostChannelMenu : R.string.BoostingBoostGroupMenu), click.run(boost_group));
         }
     }
 
     private void aoiAddSidebarMoreMenu(ItemOptions o) {
         ItemOptions more = o.makeSwipeback();
-        more.add(R.drawable.msg_arrow_back, getString(R.string.Back), () -> {
+        aoiFillMoreMenu(more, () -> {
             o.closeSwipeback();
             o.dismiss();
-        });
-        more.addGap();
-        aoiAddMoreItems((id, icon, iconDrawable, text) -> more.addIf(true, icon, iconDrawable, text, () -> {
-            o.dismiss();
-            actionBar.getActionBarMenuOnItemClick().onItemClick(id);
-        }));
+        }, o::dismiss);
         o.add(R.drawable.iv_media_dots, getString(R.string.MoreMenu), () -> o.openSwipeback(more));
         o.getLast().setRightIcon(R.drawable.msg_arrowright);
     }
@@ -4862,7 +4850,7 @@ public class ChatActivity extends BaseFragment implements
             if (ChatObject.isChannel(currentChat) && !ChatObject.isMonoForum(currentChat) && ChatObject.hasAdminRights(currentChat)) {
                 headerItem.lazilyAddSubItem(MENU_RECENT_ACTIONS, R.drawable.msg_log, getString(R.string.EventLog));
             }
-            aoiMoreItem = headerItem.lazilyAddSwipeBackItem(R.drawable.iv_media_dots, null, getString(R.string.MoreMenu), () -> aoiCreateMoreMenu(context));
+            aoiMoreItem = headerItem.lazilyAddSwipeBackItem(R.drawable.iv_media_dots, null, getString(R.string.MoreMenu), this::aoiCreateMoreMenu);
         }
         menu.setVisibility(inMenuMode ? View.GONE : View.VISIBLE);
 
