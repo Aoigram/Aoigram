@@ -76,6 +76,16 @@ import nu.gpu.aoigram.settings.AoiSettingsDeepLink;
 
 public class LinkManager {
 
+    private boolean handleAoiSettings(List<String> path, String itemKey) {
+        final BaseFragment fragment = path.size() > 1 ? null : AoiSettingsDeepLink.createFragment(path.isEmpty() ? "" : path.get(0), itemKey);
+        if (fragment == null) {
+            getBulletinFactory().createErrorBulletin(getString(R.string.UnknownSettingsLink)).show();
+        } else {
+            presentFragment(fragment);
+        }
+        return true;
+    }
+
     private final LaunchActivity activity;
     private final int currentAccount;
     private final Browser.Progress progress;
@@ -97,17 +107,6 @@ public class LinkManager {
         if (uri == null) return false;
 
         FileLog.d("link manager handle " + uri);
-
-        final AoiSettingsDeepLink.Route aoiSettingsRoute = AoiSettingsDeepLink.parse(uri);
-        if (aoiSettingsRoute != null) {
-            final BaseFragment fragment = aoiSettingsRoute.createFragment();
-            if (fragment == null) {
-                getBulletinFactory().createErrorBulletin(getString(R.string.UnknownSettingsLink)).show();
-            } else {
-                presentFragment(fragment);
-            }
-            return true;
-        }
 
         final String scheme = uri.getScheme();
 
@@ -179,6 +178,8 @@ public class LinkManager {
             if (segments.size() < 2) return true;
             return handleBotInvite(second);
         }
+        if ("aoisettings".equalsIgnoreCase(first))
+            return handleAoiSettings(segments.subList(1, segments.size()), uri.getQueryParameter("r"));
 
         return false;
     }
@@ -232,6 +233,9 @@ public class LinkManager {
 
         if ("settings".equalsIgnoreCase(first))
             return handleSettings(segments.subList(1, segments.size()));
+
+        if (AoiSettingsDeepLink.HOST.equalsIgnoreCase(first))
+            return handleAoiSettings(segments.subList(1, segments.size()), uri.getQueryParameter("r"));
 
         if ("update".equalsIgnoreCase(first)) {
             activity.checkAppUpdate(true, new Browser.Progress(this::init, this::done));

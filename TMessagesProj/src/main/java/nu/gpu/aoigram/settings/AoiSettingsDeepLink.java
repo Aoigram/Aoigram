@@ -1,16 +1,14 @@
 package nu.gpu.aoigram.settings;
 
 import android.net.Uri;
-import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import java.util.List;
+import java.util.Locale;
 
 public final class AoiSettingsDeepLink {
 
-    private static final String HOST = "aoi";
-    private static final String ROOT_PATH = "aoisettings";
+    public static final String HOST = "aoi";
     static final String MAIN_PAGE = "main";
     static final String GENERAL_PAGE = "general";
     static final String APPEARANCE_PAGE = "appearance";
@@ -40,89 +38,23 @@ public final class AoiSettingsDeepLink {
     }
 
     @Nullable
-    public static Route parse(@Nullable Uri uri) {
-        if (uri == null) {
-            return null;
-        }
-
-        String scheme = uri.getScheme();
-        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
-            String host = uri.getHost();
-            if (!"t.me".equalsIgnoreCase(host)
-                    && !"telegram.me".equalsIgnoreCase(host)
-                    && !"telegram.dog".equalsIgnoreCase(host)) {
-                return null;
-            }
-            List<String> segments = uri.getPathSegments();
-            if (segments.isEmpty() || !ROOT_PATH.equalsIgnoreCase(segments.get(0))) {
-                return null;
-            }
-            return createRoute(uri, segments, 1);
-        }
-
-        if ("tg".equalsIgnoreCase(scheme)) {
-            if (uri.isOpaque()) {
-                String schemeSpecificPart = uri.getSchemeSpecificPart();
-                if (TextUtils.isEmpty(schemeSpecificPart)) {
-                    return null;
-                }
-                uri = Uri.parse("tg://" + schemeSpecificPart);
-            }
-            if (!HOST.equalsIgnoreCase(uri.getAuthority())) {
-                return null;
-            }
-            return createRoute(uri, uri.getPathSegments(), 0);
-        }
-
-        return null;
-    }
-
-    private static Route createRoute(Uri uri, List<String> segments, int pageIndex) {
-        boolean valid = segments.size() <= pageIndex + 1;
-        String pageKey = segments.size() > pageIndex ? segments.get(pageIndex) : null;
-        String itemKey = uri.getQueryParameter("r");
-        return new Route(valid, pageKey, itemKey);
-    }
-
-    @Nullable
-    static BaseAoiSettingsActivity createFragment(@Nullable String pageKey, @Nullable String itemKey) {
-        BaseAoiSettingsActivity fragment;
-        if (TextUtils.isEmpty(pageKey) || MAIN_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiSettingsActivity();
-        } else if (GENERAL_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiGeneralSettingsActivity();
-        } else if (APPEARANCE_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiAppearanceSettingsActivity();
-        } else if (TRANSLATOR_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiTranslatorSettingsActivity();
-        } else if (LLM_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiLlmSettingsActivity();
-        } else if (PROMPTS_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = AoiPromptActivity.systemPrompt();
-        } else if (USER_PROMPT_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = AoiPromptActivity.userPrompt();
-        } else if (CHAT_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiChatSettingsActivity();
-        } else if (PINNED_REACTIONS_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiPinnedReactionsActivity();
-        } else if (TRANSCRIPTION_PROMPT_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = AoiPromptActivity.transcriptionPrompt();
-        } else if (OTHER_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiOtherSettingsActivity();
-        } else if (ABOUT_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiAboutSettingsActivity();
-        } else if (DEVELOPER_PAGE.equalsIgnoreCase(pageKey)) {
-            fragment = new AoiDeveloperSettingsActivity();
-        } else {
-            return null;
-        }
-        return fragment.setInitialItemKey(itemKey);
-    }
-
-    public record Route(boolean valid, @Nullable String pageKey, @Nullable String itemKey) {
-        @Nullable
-        public BaseAoiSettingsActivity createFragment() {
-            return valid ? AoiSettingsDeepLink.createFragment(pageKey, itemKey) : null;
-        }
+    public static BaseAoiSettingsActivity createFragment(String pageKey, @Nullable String itemKey) {
+        BaseAoiSettingsActivity fragment = switch (pageKey.toLowerCase(Locale.ROOT)) {
+            case "", MAIN_PAGE -> new AoiSettingsActivity();
+            case GENERAL_PAGE -> new AoiGeneralSettingsActivity();
+            case APPEARANCE_PAGE -> new AoiAppearanceSettingsActivity();
+            case TRANSLATOR_PAGE -> new AoiTranslatorSettingsActivity();
+            case LLM_PAGE -> new AoiLlmSettingsActivity();
+            case PROMPTS_PAGE -> AoiPromptActivity.systemPrompt();
+            case USER_PROMPT_PAGE -> AoiPromptActivity.userPrompt();
+            case CHAT_PAGE -> new AoiChatSettingsActivity();
+            case PINNED_REACTIONS_PAGE -> new AoiPinnedReactionsActivity();
+            case TRANSCRIPTION_PROMPT_PAGE -> AoiPromptActivity.transcriptionPrompt();
+            case OTHER_PAGE -> new AoiOtherSettingsActivity();
+            case ABOUT_PAGE -> new AoiAboutSettingsActivity();
+            case DEVELOPER_PAGE -> new AoiDeveloperSettingsActivity();
+            default -> null;
+        };
+        return fragment == null ? null : fragment.setInitialItemKey(itemKey);
     }
 }
