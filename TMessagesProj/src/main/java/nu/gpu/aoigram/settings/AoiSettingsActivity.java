@@ -58,7 +58,6 @@ public class AoiSettingsActivity extends BaseAoiSettingsActivity {
     private EmptyTextProgressView searchEmptyView;
     private ActionBarMenuItem searchItem;
     private ArrayList<AoiSettingsSearchItem> searchItems;
-    private ArrayList<AoiSettingsSearchItem> searchResults;
     private boolean actionBarVisible;
     private ValueAnimator actionBarVisibleAnimator;
 
@@ -181,7 +180,6 @@ public class AoiSettingsActivity extends BaseAoiSettingsActivity {
 
     private void createSearch(Context context) {
         searchItems = new ArrayList<>();
-        searchResults = new ArrayList<>();
 
         searchEmptyView = new EmptyTextProgressView(context, null, getResourceProvider());
         searchEmptyView.setText(getString(R.string.SettingsNoResults));
@@ -193,7 +191,7 @@ public class AoiSettingsActivity extends BaseAoiSettingsActivity {
                 .setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
                     @Override
                     public void onSearchExpand() {
-                        search("");
+                        listView.adapter.update(true);
                         updateActionBarVisible(true);
                     }
 
@@ -205,7 +203,7 @@ public class AoiSettingsActivity extends BaseAoiSettingsActivity {
 
                     @Override
                     public void onTextChanged(EditText editText) {
-                        search(editText.getText().toString());
+                        listView.adapter.update(true);
                     }
                 });
         searchItem.setSearchFieldHint(getString(R.string.Search));
@@ -224,7 +222,7 @@ public class AoiSettingsActivity extends BaseAoiSettingsActivity {
         addSearchItems(new AoiOtherSettingsActivity(), R.drawable.msg_fave);
         addSearchItems(new AoiAboutSettingsActivity(), R.drawable.msg_info);
         if (searchItem.isSearchFieldVisible2()) {
-            search(searchItem.getSearchField().getText().toString());
+            listView.adapter.update(true);
         }
     }
 
@@ -258,38 +256,27 @@ public class AoiSettingsActivity extends BaseAoiSettingsActivity {
         }
     }
 
-    private void search(String query) {
-        searchResults.clear();
-        for (AoiSettingsSearchItem item : searchItems) {
-            if (TextUtils.isEmpty(query) || item.matches(query)) {
-                searchResults.add(item);
-            }
-        }
-        if (listView != null) {
-            listView.adapter.update(true);
-        }
-    }
-
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (searchItem != null && searchItem.isSearchFieldVisible2()) {
             items.add(UItem.asSpace(ActionBar.getCurrentActionBarHeight()));
-            if (searchResults.isEmpty()) {
-                items.add(UItem.asFullscreenCustom(searchEmptyView, ActionBar.getCurrentActionBarHeight(), true));
-            } else {
-                String query = searchItem.getSearchField().getText().toString().trim().toLowerCase(Locale.ROOT);
-                ArrayList<String> terms = new ArrayList<>();
-                for (String term : query.split("\\s+")) {
-                    terms.add(term);
-                    String transliteratedTerm = LocaleController.getInstance().getTranslitString(term);
-                    if (!transliteratedTerm.isEmpty() && !transliteratedTerm.equals(term)) {
-                        terms.add(transliteratedTerm);
-                    }
+            String query = searchItem.getSearchField().getText().toString().trim().toLowerCase(Locale.ROOT);
+            ArrayList<String> terms = new ArrayList<>();
+            for (String term : query.split("\\s+")) {
+                terms.add(term);
+                String transliteratedTerm = LocaleController.getInstance().getTranslitString(term);
+                if (!transliteratedTerm.isEmpty() && !transliteratedTerm.equals(term)) {
+                    terms.add(transliteratedTerm);
                 }
-                for (AoiSettingsSearchItem result : searchResults) {
+            }
+            for (AoiSettingsSearchItem result : searchItems) {
+                if (result.matches(query)) {
                     CharSequence title = query.isEmpty() ? result.searchTitle : AndroidUtilities.highlightText(result.searchTitle, terms, getResourceProvider());
                     items.add(SettingsSearchCell.Factory.of(title, result));
                 }
+            }
+            if (items.size() == 1) {
+                items.add(UItem.asFullscreenCustom(searchEmptyView, ActionBar.getCurrentActionBarHeight(), true));
             }
             return;
         }
