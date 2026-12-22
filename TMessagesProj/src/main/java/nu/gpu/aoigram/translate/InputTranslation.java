@@ -5,11 +5,8 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 
-import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
-import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
-import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.Bulletin;
@@ -34,17 +31,12 @@ public final class InputTranslation {
         SpannableStringBuilder original = new SpannableStringBuilder(field.getText());
         int selectionStart = field.getSelectionStart();
         int selectionEnd = field.getSelectionEnd();
-        CharSequence[] text = {new SpannableStringBuilder(field.getTextToUse())};
-        TLRPC.TL_textWithEntities source = new TLRPC.TL_textWithEntities();
-        source.entities = MediaDataController.getInstance(account).getEntities(text, true);
-        source.text = text[0].toString();
-        String context = MessagesController.getInstance(account).getTranslateController().aoiTranslationContext.collectInput(account, dialog, reply, options);
         TranslationTask request = new TranslationTask();
         task = request;
         progress = new AlertDialog(field.getContext(), AlertDialog.ALERT_TYPE_SPINNER, resourcesProvider);
         progress.setOnCancelListener(dialogInterface -> cancel());
         progress.show();
-        TranslationService.translate(request, account, source, options, context, (result, error) -> {
+        AutoSendTranslation.translate(request, account, dialog, reply, field.getTextToUse(), options.provider(), options.language(), (result, error) -> {
             progress.dismiss();
             progress = null;
             if (!field.isAttachedToWindow() || !TextUtils.equals(original, field.getText())) {
