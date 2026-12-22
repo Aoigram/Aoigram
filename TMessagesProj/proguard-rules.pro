@@ -64,11 +64,6 @@
 # https://developers.google.com/ml-kit/known-issues#android_issues
 -keep class com.google.mlkit.nl.languageid.internal.LanguageIdentificationJni { *; }
 
-# ml-kit
--keep class * implements com.google.firebase.components.ComponentRegistrar {
-    public <init>();
-}
-
 # WidgetSandbox: JNI_OnLoad uses RegisterNatives; backend methods are called by native workers.
 -keep class org.telegram.utils.twidget.WidgetSandboxNative { *; }
 # The client's share (filters, gesture arbiter) in the client library: static Java_* exports, resolved by name.
