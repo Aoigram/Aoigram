@@ -5,9 +5,11 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -24,8 +26,6 @@ import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.gson.ExclusionStrategy;
-import com.google.gson.FieldAttributes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -74,17 +74,6 @@ public final class MessageJsonActivity extends BaseAoiSettingsActivity {
             .registerTypeHierarchyAdapter(byte[].class, (JsonSerializer<byte[]>) (value, type, context) ->
                     new JsonPrimitive(Base64.encodeToString(value, Base64.NO_WRAP)))
             .registerTypeHierarchyAdapter(TLObject.class, (JsonSerializer<TLObject>) MessageJsonActivity::serializeObject)
-            .setExclusionStrategies(new ExclusionStrategy() {
-                @Override
-                public boolean shouldSkipField(FieldAttributes field) {
-                    return skipField(field.getDeclaringClass(), field.getName());
-                }
-
-                @Override
-                public boolean shouldSkipClass(Class<?> type) {
-                    return false;
-                }
-            })
             .disableHtmlEscaping()
             .setPrettyPrinting()
             .create();
@@ -273,7 +262,7 @@ public final class MessageJsonActivity extends BaseAoiSettingsActivity {
                 try {
                     field.setAccessible(true);
                     Object value = field.get(source);
-                    if (value != null) {
+                    if (value != null && !(value instanceof Drawable) && !(value instanceof Bitmap)) {
                         object.add(name, context.serialize(value));
                     }
                 } catch (IllegalAccessException e) {
@@ -285,7 +274,7 @@ public final class MessageJsonActivity extends BaseAoiSettingsActivity {
     }
 
     private static boolean skipField(Class<?> type, String name) {
-        if ("parentRichText".equals(name) || "bitmap".equals(name) || "mChangingConfigurations".equals(name)) {
+        if ("parentRichText".equals(name)) {
             return true;
         }
         if (TL_iv.Page.class.isAssignableFrom(type)) {
