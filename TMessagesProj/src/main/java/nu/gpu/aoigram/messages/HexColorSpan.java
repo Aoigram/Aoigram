@@ -24,7 +24,7 @@ public class HexColorSpan extends ReplacementSpan {
 
     public static void apply(Spannable spannable, int start, int end) {
         int length = end - start;
-        if (length != 7 && length != 9) {
+        if (length != 7 && length != 9 || spannable.charAt(start) != '#') {
             return;
         }
         try {
