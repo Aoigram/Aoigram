@@ -69,20 +69,22 @@ public final class ChatAutoTranslation {
         return false;
     }
 
-    public void translate(MessageObject message, TLRPC.TL_textWithEntities source, String language, Runnable finished, Utilities.Callback<TLRPC.TL_textWithEntities> callback) {
-        send(message, language, finished, callback, (task, options, context, done) -> TranslationService.translate(task, account, source, options, context, done));
+    public boolean translate(MessageObject message, TLRPC.TL_textWithEntities source, String language, Set<Integer> loading, Utilities.Callback<TLRPC.TL_textWithEntities> callback) {
+        return send(message, language, loading, callback, (task, options, context, done) -> TranslationService.translate(task, account, source, options, context, done));
     }
 
-    public void translatePoll(MessageObject message, String language, Runnable finished, Utilities.Callback<PollText> callback) {
-        send(message, language, finished, callback, (task, options, context, done) -> TranslationService.translatePoll(task, account, PollText.fromMessage(message), message.messageOwner.translatedPoll, options, context, done));
+    public boolean translatePoll(MessageObject message, String language, Set<Integer> loading, Utilities.Callback<PollText> callback) {
+        return send(message, language, loading, callback, (task, options, context, done) -> TranslationService.translatePoll(task, account, PollText.fromMessage(message), message.messageOwner.translatedPoll, options, context, done));
     }
 
-    public void translateRich(MessageObject message, String language, Runnable finished, Utilities.Callback<TL_iv.RichMessage> callback) {
-        send(message, language, finished, callback, (task, options, context, done) -> RichTranslation.translate(task, message.messageOwner.rich_message, options, context, done));
+    public boolean translateRich(MessageObject message, String language, Set<Integer> loading, Utilities.Callback<TL_iv.RichMessage> callback) {
+        return send(message, language, loading, callback, (task, options, context, done) -> RichTranslation.translate(task, message.messageOwner.rich_message, options, context, done));
     }
 
-    private <T> void send(MessageObject message, String language, Runnable finished, Utilities.Callback<T> callback,
-                          Utilities.Callback4<TranslationTask, TranslationOptions, String, TranslationService.ResultCallback<T>> request) {
+    private <T> boolean send(MessageObject message, String language, Set<Integer> loading, Utilities.Callback<T> callback,
+                             Utilities.Callback4<TranslationTask, TranslationOptions, String, TranslationService.ResultCallback<T>> request) {
+        if (TranslationOptions.defaultProvider() == TranslationOptions.TELEGRAM) return false;
+        if (!loading.add(message.getId())) return true;
         long dialog = message.getDialogId();
         TranslationOptions options = TranslationOptions.defaults(language);
         String signature = TranslationSignature.of(message, options);
@@ -90,7 +92,7 @@ public final class ChatAutoTranslation {
         TranslationTask task = new TranslationTask();
         tasks.computeIfAbsent(dialog, key -> new HashSet<>()).add(task);
         task.onCancel(() -> release(dialog, task));
-        task.onCancel(finished);
+        task.onCancel(() -> loading.remove(message.getId()));
         TranslationService.ResultCallback<T> done = (result, error) -> {
             task.cancel();
             TranslateController controller = MessagesController.getInstance(account).getTranslateController();
@@ -115,6 +117,7 @@ public final class ChatAutoTranslation {
         } else {
             request.run(task, options, context.collect(message, options), done);
         }
+        return true;
     }
 
     static String unavailable(TranslationOptions options, String language) {

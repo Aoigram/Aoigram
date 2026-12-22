@@ -1173,12 +1173,7 @@ public class TranslateController extends BaseController {
             source.entities = message.messageOwner.entities;
         }
 
-        if (TranslationOptions.defaultProvider() != TranslationOptions.TELEGRAM) {
-            if (loadingTranslations.add(message.getId())) {
-                aoiChatAutoTranslation.translate(message, source, language, () -> loadingTranslations.remove(message.getId()), text -> callback.run(isTranscription, message.getId(), text, language));
-            }
-            return;
-        }
+        if (aoiChatAutoTranslation.translate(message, source, language, loadingTranslations, text -> callback.run(isTranscription, message.getId(), text, language))) return;
 
         PendingTranslation pendingTranslation;
         synchronized (this) {
@@ -1469,12 +1464,7 @@ public class TranslateController extends BaseController {
 
         long dialogId = message.getDialogId();
 
-        if (TranslationOptions.defaultProvider() != TranslationOptions.TELEGRAM) {
-            if (loadingTranslations.add(message.getId())) {
-                aoiChatAutoTranslation.translatePoll(message, language, () -> loadingTranslations.remove(message.getId()), poll -> callback.run(message.getId(), poll, language));
-            }
-            return;
-        }
+        if (aoiChatAutoTranslation.translatePoll(message, language, loadingTranslations, poll -> callback.run(message.getId(), poll, language))) return;
 
         PendingPollTranslation pendingTranslation;
         synchronized (this) {
@@ -1650,12 +1640,7 @@ public class TranslateController extends BaseController {
 
         final long dialogId = message.getDialogId();
 
-        if (TranslationOptions.defaultProvider() != TranslationOptions.TELEGRAM) {
-            if (loadingTranslations.add(message.getId())) {
-                aoiChatAutoTranslation.translateRich(message, language, () -> loadingTranslations.remove(message.getId()), rich -> callback.run(message.getId(), rich, language));
-            }
-            return;
-        }
+        if (aoiChatAutoTranslation.translateRich(message, language, loadingTranslations, rich -> callback.run(message.getId(), rich, language))) return;
 
         PendingRichTranslation pendingTranslation;
         synchronized (this) {
