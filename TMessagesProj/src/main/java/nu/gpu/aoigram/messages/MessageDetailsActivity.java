@@ -99,8 +99,6 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
     private long localFileSize;
     private long localDocumentId;
     private MediaDetails mediaDetails;
-    private boolean loading;
-    private boolean reloadAfterDownload;
     private boolean checkedFile;
     private boolean textExpanded;
     private String language;
@@ -288,7 +286,9 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
     @Override
     public void onResume() {
         super.onResume();
-        loadMedia();
+        if (localFile == null) {
+            loadMedia();
+        }
     }
 
     @Override
@@ -313,17 +313,14 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.fileLoaded && downloadNames.contains((String) args[0])) {
-            reloadAfterDownload = true;
             loadMedia();
         }
     }
 
     private void loadMedia() {
-        if (loading || localFile != null && !reloadAfterDownload || document == null && photoSize == null) {
+        if (document == null && photoSize == null) {
             return;
         }
-        loading = true;
-        reloadAfterDownload = false;
         Utilities.globalQueue.postRunnable(() -> {
             TLRPC.MessageMedia media = MessageObject.getMedia(message.messageOwner);
             TLObject attachment = document != null ? document : photoSize;
@@ -357,11 +354,6 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
             MediaDetails result = resultFile != null && canInspectMedia ? MediaDetails.read(resultFile, isImage, encrypted) : null;
             AndroidUtilities.runOnUIThread(() -> {
                 if (isFinished) {
-                    return;
-                }
-                loading = false;
-                if (reloadAfterDownload) {
-                    loadMedia();
                     return;
                 }
                 localFile = resultFile;
@@ -508,7 +500,7 @@ public final class MessageDetailsActivity extends BaseAoiSettingsActivity implem
             add(items, R.string.MessageDetailsMime, "image/jpeg");
             addDimensions(items, photoSize.w, photoSize.h);
         }
-        items.add(UItem.asShadow(downloadName == null ? null : !checkedFile || loading ? getString(R.string.MessageDetailsReading) : localFile == null ? getString(R.string.MessageDetailsNotDownloaded) : null));
+        items.add(UItem.asShadow(downloadName == null ? null : !checkedFile ? getString(R.string.MessageDetailsReading) : localFile == null ? getString(R.string.MessageDetailsNotDownloaded) : null));
     }
 
     @SuppressLint("InlinedApi")
