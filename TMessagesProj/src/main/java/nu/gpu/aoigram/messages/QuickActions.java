@@ -99,24 +99,13 @@ public final class QuickActions extends LinearLayout {
                 }
                 if (longClickIndex >= 0) {
                     int longClickOption = options.get(longClickIndex);
-                    button.setOnLongClickListener(view -> {
-                        onOption.run(longClickOption);
-                        return true;
-                    });
-                    ViewCompat.replaceAccessibilityAction(button, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
-                            items.get(longClickIndex), (view, arguments) -> view.performLongClick());
+                    setLongClick(button, items.get(longClickIndex), () -> onOption.run(longClickOption));
                 }
                 if (index == forward) {
-                    button.setOnLongClickListener(view -> {
-                        onOption.run(OPTION_FORWARD_NO_QUOTE);
-                        return true;
-                    });
+                    setLongClick(button, null, () -> onOption.run(OPTION_FORWARD_NO_QUOTE));
                 }
                 if (index == reply && replyPrivately) {
-                    button.setOnLongClickListener(view -> {
-                        onOption.run(OPTION_REPLY_PRIVATE);
-                        return true;
-                    });
+                    setLongClick(button, null, () -> onOption.run(OPTION_REPLY_PRIVATE));
                 }
             }
         }
@@ -131,6 +120,15 @@ public final class QuickActions extends LinearLayout {
         }
         row.updateColors();
         return row;
+    }
+
+    public static void setLongClick(View view, CharSequence label, Runnable action) {
+        view.setOnLongClickListener(v -> {
+            action.run();
+            return true;
+        });
+        ViewCompat.replaceAccessibilityAction(view, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                label, (v, arguments) -> v.performLongClick());
     }
 
     public void addTo(ActionBarPopupWindowLayout popup) {

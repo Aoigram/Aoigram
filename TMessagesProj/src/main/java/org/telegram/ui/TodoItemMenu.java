@@ -41,7 +41,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.OnApplyWindowInsetsListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
@@ -87,6 +86,7 @@ import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import java.util.ArrayList;
 import java.util.List;
 
+import nu.gpu.aoigram.messages.QuickActions;
 import nu.gpu.aoigram.typeface.Typefaces;
 
 public class TodoItemMenu extends Dialog {
@@ -683,12 +683,10 @@ public class TodoItemMenu extends Dialog {
                 dismiss(option == ChatActivity.OPTION_DELETE || option == ChatActivity.OPTION_PIN);
             });
             if (option == ChatActivity.OPTION_MESSAGE_DETAILS) {
-                messageOptions.getLast().setOnLongClickListener(v -> {
+                QuickActions.setLongClick(messageOptions.getLast(), getString(R.string.ViewAsJson), () -> {
                     onOptionClick.run(ChatActivity.OPTION_MESSAGE_JSON);
                     dismiss(false);
-                    return true;
                 });
-                ViewCompat.replaceAccessibilityAction(messageOptions.getLast(), AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK, getString(R.string.ViewAsJson), (view, arguments) -> view.performLongClick());
             }
         }
 

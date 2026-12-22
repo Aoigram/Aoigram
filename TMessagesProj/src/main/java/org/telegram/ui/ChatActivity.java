@@ -121,7 +121,6 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
@@ -33915,30 +33914,16 @@ public class ChatActivity extends BaseFragment implements
                         processSelectedOption(options.get(i));
                     });
                     if (option == OPTION_MESSAGE_DETAILS) {
-                        cell.setOnLongClickListener(v1 -> {
-                            processSelectedOption(OPTION_MESSAGE_JSON);
-                            return true;
-                        });
-                        ViewCompat.replaceAccessibilityAction(cell, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
-                            getString(R.string.ViewAsJson), (view, arguments) -> view.performLongClick());
+                        QuickActions.setLongClick(cell, getString(R.string.ViewAsJson), () -> processSelectedOption(OPTION_MESSAGE_JSON));
                     }
                     if (option == OPTION_FORWARD) {
-                        cell.setOnLongClickListener(v1 -> {
-                            processSelectedOption(OPTION_FORWARD_NO_QUOTE);
-                            return true;
-                        });
+                        QuickActions.setLongClick(cell, null, () -> processSelectedOption(OPTION_FORWARD_NO_QUOTE));
                     }
                     if (option == OPTION_REPLY && aoiCanReplyPrivately(message)) {
-                        cell.setOnLongClickListener(v1 -> {
-                            processSelectedOption(OPTION_REPLY_PRIVATE);
-                            return true;
-                        });
+                        QuickActions.setLongClick(cell, null, () -> processSelectedOption(OPTION_REPLY_PRIVATE));
                     }
                     if (option == OPTION_REPEAT && (!message.hasValidReplyMessageObject() && getThreadMessage() == null || Repeat.canCopy(message))) {
-                        cell.setOnLongClickListener(v1 -> {
-                            processSelectedOption(OPTION_REPEAT_AS_COPY);
-                            return true;
-                        });
+                        QuickActions.setLongClick(cell, null, () -> processSelectedOption(OPTION_REPEAT_AS_COPY));
                     }
                     if (option == OPTION_TRANSLATE) {
                         TranslationMenu.bind(aoiChatManualTranslation, this, popupLayout, cell, message, groupedMessages, scrimBlur3Factory, this::aoiRequestScrimPopupIme, () -> closeMenu(true));
