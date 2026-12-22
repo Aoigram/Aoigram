@@ -33,14 +33,9 @@ android {
 
     splits.abi {
         enable true
-        universalApk false
+        universalApk rootProject.aoiAbis.size() > 1
         reset()
-        if (rootProject.aoiAbis.size() > 1) {
-            universalApk true
-            include(*rootProject.aoiAbis)
-        } else {
-            include rootProject.aoiAbis.first()
-        }
+        include(*rootProject.aoiAbis)
     }
 
     lint {
