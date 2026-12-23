@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">Açık</string>
     <string name="DownloadSpeedBoostExtreme">Maksimum</string>
     <string name="UploadSpeedBoost">Yükleme hızlandırma</string>
-    <string name="SpeedBoostInfo">İndirme hızlandırma yalnızca videoları ve sesleri etkiler. Kararsız bağlantılarda Maksimum mod daha yavaş olabilir.</string>
+    <string name="SpeedBoostInfo">İndirme hızlandırma yalnızca Premium olmayan hesaplarda 10 MB ve üzeri dosyaları etkiler. Yoğun indirmelerde sunucu hızı sınırlayabilir.</string>
     <string name="PreferOriginalQuality">Orijinal kaliteyi tercih et</string>
     <string name="ShowMkvAsVideo">MKV dosyalarını video olarak göster</string>
     <string name="StreamAllVideos">Tüm videoları akışla oynat</string>

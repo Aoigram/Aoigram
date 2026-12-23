@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">روشن</string>
     <string name="DownloadSpeedBoostExtreme">حداکثر</string>
     <string name="UploadSpeedBoost">افزایش سرعت آپلود</string>
-    <string name="SpeedBoostInfo">افزایش سرعت دانلود تنها بر ویدیو و صدا تأثیر دارد. در اتصال‌های ناپایدار، حالت حداکثر ممکن است کندتر عمل کند.</string>
+    <string name="SpeedBoostInfo">افزایش سرعت دانلود تنها بر فایل‌های ۱۰ مگابایت یا بزرگ‌تر در حساب‌های بدون تلگرام پرمیوم تأثیر دارد. در دانلودهای سنگین ممکن است سرور سرعت را محدود کند.</string>
     <string name="PreferOriginalQuality">اولویت با کیفیت اصلی</string>
     <string name="ShowMkvAsVideo">نمایش MKV به عنوان ویدیو</string>
     <string name="StreamAllVideos">پخش جریانی همه ویدیوها</string>

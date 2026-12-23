@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">Wł.</string>
     <string name="DownloadSpeedBoostExtreme">Maksymalne</string>
     <string name="UploadSpeedBoost">Przyspieszenie wysyłania</string>
-    <string name="SpeedBoostInfo">Przyspieszenie pobierania dotyczy tylko wideo i audio. Tryb Maksymalny może działać wolniej przy niestabilnym połączeniu.</string>
+    <string name="SpeedBoostInfo">Przyspieszenie pobierania dotyczy tylko plików o rozmiarze co najmniej 10 MB na kontach bez Premium. Przy intensywnym pobieraniu serwer może ograniczyć prędkość.</string>
     <string name="PreferOriginalQuality">Preferuj oryginalną jakość</string>
     <string name="ShowMkvAsVideo">Pokazuj MKV jako wideo</string>
     <string name="StreamAllVideos">Strumieniuj wszystkie filmy</string>

@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">オン</string>
     <string name="DownloadSpeedBoostExtreme">最大</string>
     <string name="UploadSpeedBoost">アップロード高速化</string>
-    <string name="SpeedBoostInfo">ダウンロード高速化は動画と音声にのみ適用されます。不安定な回線では「最大」にするとかえって遅くなる場合があります。</string>
+    <string name="SpeedBoostInfo">ダウンロード高速化は、Premium 以外のアカウントで 10 MB 以上のファイルにのみ適用されます。大量にダウンロードすると、サーバー側で速度が制限される場合があります。</string>
     <string name="PreferOriginalQuality">オリジナル画質を優先</string>
     <string name="ShowMkvAsVideo">MKV を動画として表示</string>
     <string name="StreamAllVideos">すべての動画をストリーミング再生</string>

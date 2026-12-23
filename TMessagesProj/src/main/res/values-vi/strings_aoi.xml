@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">Bật</string>
     <string name="DownloadSpeedBoostExtreme">Tối đa</string>
     <string name="UploadSpeedBoost">Tăng tốc tải lên</string>
-    <string name="SpeedBoostInfo">Tăng tốc tải xuống chỉ áp dụng cho video và âm thanh. Chế độ Tối đa có thể chậm hơn khi mạng không ổn định.</string>
+    <string name="SpeedBoostInfo">Tăng tốc tải xuống chỉ áp dụng cho tệp từ 10 MB trở lên trên tài khoản không có Premium. Máy chủ có thể giới hạn tốc độ khi bạn tải xuống nhiều.</string>
     <string name="PreferOriginalQuality">Ưu tiên chất lượng gốc</string>
     <string name="ShowMkvAsVideo">Hiển thị MKV dưới dạng video</string>
     <string name="StreamAllVideos">Phát trực tuyến mọi video</string>

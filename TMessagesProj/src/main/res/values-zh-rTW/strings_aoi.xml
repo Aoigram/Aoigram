@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">開啟</string>
     <string name="DownloadSpeedBoostExtreme">極速</string>
     <string name="UploadSpeedBoost">上傳加速</string>
-    <string name="SpeedBoostInfo">下載加速僅對影片和音訊生效。網路不穩定時，極速模式可能反而變慢。</string>
+    <string name="SpeedBoostInfo">下載加速僅對非 Premium 帳號的 10 MB 及以上檔案生效。大量下載時可能會被伺服器限速。</string>
     <string name="PreferOriginalQuality">優先原畫品質</string>
     <string name="ShowMkvAsVideo">將 MKV 作為影片顯示</string>
     <string name="StreamAllVideos">串流播放所有影片</string>

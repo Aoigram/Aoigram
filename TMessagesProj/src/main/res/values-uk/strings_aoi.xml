@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">Увімк</string>
     <string name="DownloadSpeedBoostExtreme">Максимум</string>
     <string name="UploadSpeedBoost">Прискорення вивантаження</string>
-    <string name="SpeedBoostInfo">Прискорення завантаження впливає лише на відео та аудіо. За нестабільного з\'єднання режим «Максимум» може бути повільнішим.</string>
+    <string name="SpeedBoostInfo">Прискорення завантаження діє лише на файли від 10 МБ в акаунтах без Premium. За інтенсивного завантаження сервер може обмежити швидкість.</string>
     <string name="PreferOriginalQuality">Перевага оригінальній якості</string>
     <string name="ShowMkvAsVideo">Відкривати MKV як відео</string>
     <string name="StreamAllVideos">Потокове відтворення всіх відео</string>

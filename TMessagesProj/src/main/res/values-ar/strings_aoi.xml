@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">تشغيل</string>
     <string name="DownloadSpeedBoostExtreme">فائق</string>
     <string name="UploadSpeedBoost">تسريع الرفع</string>
-    <string name="SpeedBoostInfo">يؤثر تسريع التنزيل على مقاطع الفيديو والصوت فقط. قد يكون الوضع الفائق أبطأ مع الاتصالات غير المستقرة.</string>
+    <string name="SpeedBoostInfo">يؤثر تسريع التنزيل فقط على الملفات التي يبلغ حجمها 10 ميغابايت أو أكثر في الحسابات غير المشتركة في تيليجرام المميز. قد يحدّ الخادم من السرعة عند التنزيل المكثف.</string>
     <string name="PreferOriginalQuality">تفضيل الجودة الأصلية</string>
     <string name="ShowMkvAsVideo">عرض ملفات MKV كفيديو</string>
     <string name="StreamAllVideos">بث جميع مقاطع الفيديو</string>

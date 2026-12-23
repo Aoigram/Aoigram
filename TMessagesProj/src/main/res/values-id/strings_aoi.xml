@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">Aktif</string>
     <string name="DownloadSpeedBoostExtreme">Ekstrem</string>
     <string name="UploadSpeedBoost">Peningkatan kecepatan unggah</string>
-    <string name="SpeedBoostInfo">Peningkatan unduhan hanya berlaku untuk video dan audio. Mode Ekstrem mungkin lebih lambat pada koneksi yang tidak stabil.</string>
+    <string name="SpeedBoostInfo">Peningkatan unduhan hanya berlaku untuk file berukuran 10 MB atau lebih pada akun tanpa Premium. Server dapat membatasi kecepatan jika Anda mengunduh dalam jumlah besar.</string>
     <string name="PreferOriginalQuality">Utamakan kualitas asli</string>
     <string name="ShowMkvAsVideo">Tampilkan MKV sebagai video</string>
     <string name="StreamAllVideos">Streaming semua video</string>

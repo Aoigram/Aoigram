@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">An</string>
     <string name="DownloadSpeedBoostExtreme">Extrem</string>
     <string name="UploadSpeedBoost">Upload-Beschleunigung</string>
-    <string name="SpeedBoostInfo">Die Download-Beschleunigung wirkt sich nur auf Videos und Audio aus. „Extrem“ kann bei instabilen Verbindungen langsamer sein.</string>
+    <string name="SpeedBoostInfo">Die Download-Beschleunigung wirkt sich nur auf Dateien ab 10 MB bei Konten ohne Premium aus. Bei umfangreichen Downloads kann der Server die Geschwindigkeit drosseln.</string>
     <string name="PreferOriginalQuality">Originalqualität bevorzugen</string>
     <string name="ShowMkvAsVideo">MKV als Video anzeigen</string>
     <string name="StreamAllVideos">Alle Videos streamen</string>

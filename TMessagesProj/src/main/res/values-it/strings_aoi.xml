@@ -50,7 +50,7 @@
     <string name="DownloadSpeedBoostOn">Attivata</string>
     <string name="DownloadSpeedBoostExtreme">Estrema</string>
     <string name="UploadSpeedBoost">Accelerazione upload</string>
-    <string name="SpeedBoostInfo">L\'accelerazione download influisce solo su video e audio. La modalità Estrema potrebbe risultare più lenta su connessioni instabili.</string>
+    <string name="SpeedBoostInfo">L\'accelerazione download influisce solo sui file di almeno 10 MB negli account senza Premium. In caso di download intensivi, il server potrebbe limitare la velocità.</string>
     <string name="PreferOriginalQuality">Preferisci qualità originale</string>
     <string name="ShowMkvAsVideo">Mostra MKV come video</string>
     <string name="StreamAllVideos">Riproduci tutti i video in streaming</string>
